@@ -15,8 +15,10 @@ PRs merge; inspect the increment commits for focused review. Preserve ancestry w
 ordered merge commits, or update later branches against main when using squash merges.
 No published history rewrite or branch deletion is needed.
 
-Further work is deliberately separate: native synchronization progress, backup verification,
-advanced hardware configuration, remote monitoring and additional distro packaging.
-Those capabilities need their own interfaces and acceptance criteria. Current views do
-not infer successful transfers, verified backups, reachable VPNs or healthy VM guests
-from process/service presence.
+## Native synchronization progress
+
+The local monitoring increment adds opt-in, read-only progress for explicit Syncthing folders and an optional peer. The rclone RC view reports process-wide activity and counters. Both feed the shared synchronization page, search and pinned overview entries. A failed sample keeps its timestamp and loses its current meter. The module can be disabled independently.
+
+Regression coverage includes authenticated loopback fixtures, bounded reads, cancellation, partial failures, diagnostics privacy, bilingual controls, numeric sorting and small-window layouts. The optional [live fixture](tests/live_sync.py) exercises isolated Syncthing and rclone processes. See [ARCHITECTURE.md](ARCHITECTURE.md) for compatibility and evidence limits.
+
+Synchronization control, remote endpoints, a guarantee of mount completion, backup verification, advanced hardware configuration and remote monitoring remain outside this increment. Service presence alone still establishes neither transfer completion nor connectivity.

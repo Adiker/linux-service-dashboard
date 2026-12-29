@@ -2,6 +2,9 @@
 <TS version="2.1" language="pl_PL">
   <context>
     <name>CenterPage</name>
+    <message><source>Storage</source><translation>Dyski i I/O</translation></message>
+    <message><source>Incidents</source><translation>Incydenty</translation></message>
+    <message><source>Sync</source><translation>Synchronizacja</translation></message>
     <message>
       <location filename="../src/widgets/CenterPage.cpp" line="34" />
       <source>Search results</source>
@@ -165,6 +168,26 @@
       <location filename="../src/widgets/CenterPage.cpp" line="312" />
       <source>Never</source>
       <translation>Nigdy</translation>
+    </message>
+    <message>
+      <source>Panel…</source>
+      <translation>Panel…</translation>
+    </message>
+    <message>
+      <source>Monitoring…</source>
+      <translation>Monitorowanie…</translation>
+    </message>
+    <message>
+      <source>Byte match compares one folder with the cluster index. RC activity covers the entire process.</source>
+      <translation>Zgodność bajtów dotyczy jednego folderu i indeksu klastra. Aktywność RC obejmuje cały proces.</translation>
+    </message>
+    <message>
+      <source>Byte match: %1</source>
+      <translation>Zgodność bajtów: %1</translation>
+    </message>
+    <message>
+      <source>Reading local APIs…</source>
+      <translation>Odczytywanie lokalnych API…</translation>
     </message>
   </context>
   <context>
@@ -863,6 +886,10 @@ Lokalne centrum systemu, zbudowane z Qt %2.</translation>
   </context>
   <context>
     <name>Modules</name>
+    <message>
+      <source>Incident Center</source>
+      <translation>Centrum incydentów</translation>
+    </message>
     <message>
       <location filename="../src/core/CenterTypes.cpp" line="11" />
       <source>Overview</source>
@@ -2818,6 +2845,714 @@ Skanowanie szereguje do 20 katalogów według liczby przydzielonych bloków. Pli
       <location filename="../src/widgets/StoragePage.cpp" line="375" />
       <source> · incomplete access</source>
       <translation> · ograniczony dostęp</translation>
+    </message>
+  </context>
+  <context>
+    <name>IncidentPage</name>
+    <message>
+      <source>&amp;Evidence</source>
+      <translation>&amp;Dowody</translation>
+    </message>
+    <message>
+      <source>Skipped %1 · shortened %2 · duplicates %3</source>
+      <translation>Pominięte %1 · skrócone %2 · duplikaty %3</translation>
+    </message>
+    <message>
+      <source>Kernel OOM</source>
+      <translation>OOM jądra</translation>
+    </message>
+    <message>
+      <source>systemd-oomd</source>
+      <translation>systemd-oomd</translation>
+    </message>
+    <message>
+      <source>GPU hang / timeout</source>
+      <translation>Zawieszenie GPU / limit czasu</translation>
+    </message>
+    <message>
+      <source>GPU reset</source>
+      <translation>Reset GPU</translation>
+    </message>
+    <message>
+      <source>GPU device lost</source>
+      <translation>Utrata urządzenia GPU</translation>
+    </message>
+    <message>
+      <source>I/O error</source>
+      <translation>Błąd wejścia/wyjścia</translation>
+    </message>
+    <message>
+      <source>NVMe controller / device</source>
+      <translation>Kontroler / urządzenie NVMe</translation>
+    </message>
+    <message>
+      <source>ATA link / device</source>
+      <translation>Łącze / urządzenie ATA</translation>
+    </message>
+    <message>
+      <source>USB reset</source>
+      <translation>Reset USB</translation>
+    </message>
+    <message>
+      <source>USB disconnect</source>
+      <translation>Odłączenie USB</translation>
+    </message>
+    <message>
+      <source>ENOSPC reported</source>
+      <translation>Zgłoszenie ENOSPC</translation>
+    </message>
+    <message>
+      <source>Mount failed</source>
+      <translation>Błąd montowania</translation>
+    </message>
+    <message>
+      <source>Service failed</source>
+      <translation>Awaria usługi</translation>
+    </message>
+    <message>
+      <source>Restart scheduled</source>
+      <translation>Zaplanowany restart</translation>
+    </message>
+    <message>
+      <source>Process exit / signal</source>
+      <translation>Zakończenie procesu / sygnał</translation>
+    </message>
+    <message>
+      <source>Segmentation fault</source>
+      <translation>Naruszenie ochrony pamięci</translation>
+    </message>
+    <message>
+      <source>Boot marker</source>
+      <translation>Znacznik rozruchu</translation>
+    </message>
+    <message>
+      <source>Journal corruption or unclean close</source>
+      <translation>Uszkodzony lub niezamknięty dziennik</translation>
+    </message>
+    <message>
+      <source>Kernel lockup / blocked task</source>
+      <translation>Blokada jądra / zadania</translation>
+    </message>
+    <message>
+      <source>Kernel panic</source>
+      <translation>Panika jądra</translation>
+    </message>
+    <message>
+      <source>Check the victim and cgroup limits. A local limit can trigger kernel OOM.</source>
+      <translation>Sprawdź, który proces zakończono, i limity cgroup. Lokalny limit może uruchomić mechanizm OOM jądra.</translation>
+    </message>
+    <message>
+      <source>Check the affected cgroup and pressure policy. systemd-oomd acts in userspace.</source>
+      <translation>Sprawdź grupę cgroup i reguły reagowania na presję pamięci. systemd-oomd działa w przestrzeni użytkownika.</translation>
+    </message>
+    <message>
+      <source>Compare driver, firmware and surrounding DRM messages. A reset alone cannot establish hardware failure.</source>
+      <translation>Porównaj wersje sterownika i firmware z sąsiednimi komunikatami DRM. Sam reset nie potwierdza awarii sprzętu.</translation>
+    </message>
+    <message>
+      <source>Check port, power and physical removal. Disconnects can be intentional.</source>
+      <translation>Sprawdź port, zasilanie i podłączenie. Odłączenie mogło być celowe.</translation>
+    </message>
+    <message>
+      <source>Confirm device identity and check SMART manually. Link errors can also involve cabling or power.</source>
+      <translation>Potwierdź tożsamość dysku i ręcznie sprawdź SMART. Sprawdź też przewody i zasilanie.</translation>
+    </message>
+    <message>
+      <source>Check source availability and mount configuration.</source>
+      <translation>Sprawdź dostępność źródła i konfigurację montowania.</translation>
+    </message>
+    <message>
+      <source>Check free blocks, inodes and resource limits. ENOSPC can also refer to inotify watches.</source>
+      <translation>Sprawdź wolne bloki, i-węzły i limity zasobów. ENOSPC może też dotyczyć limitu obserwacji inotify.</translation>
+    </message>
+    <message>
+      <source>Check the surrounding kernel stack trace, watchdog reports and any saved crash dump.</source>
+      <translation>Sprawdź ślad stosu jądra, komunikaty mechanizmu watchdog i ewentualny zrzut awaryjny.</translation>
+    </message>
+    <message>
+      <source>Compare the previous boot's final entries with shutdown records. Gaps or journal damage cannot prove a crash.</source>
+      <translation>Porównaj ostatnie wpisy poprzedniego rozruchu z zapisem zamykania systemu. Luki i uszkodzenia dziennika nie dowodzą awarii.</translation>
+    </message>
+    <message>
+      <source>Check the service scope, exit status, restart policy and any core dump.</source>
+      <translation>Sprawdź zakres usługi, kod wyjścia, zasady restartu i ewentualny zrzut pamięci.</translation>
+    </message>
+    <message>
+      <source>First (local time)</source>
+      <translation>Początek (czas lokalny)</translation>
+    </message>
+    <message>
+      <source>Type</source>
+      <translation>Typ</translation>
+    </message>
+    <message>
+      <source>Count</source>
+      <translation>Liczba</translation>
+    </message>
+    <message>
+      <source>Source</source>
+      <translation>Źródło</translation>
+    </message>
+    <message>
+      <source>Last (local time)</source>
+      <translation>Koniec (czas lokalny)</translation>
+    </message>
+    <message>
+      <source>Preview JSON…</source>
+      <translation>Podgląd JSON…</translation>
+    </message>
+    <message>
+      <source>Boot</source>
+      <translation>Rozruch</translation>
+    </message>
+    <message>
+      <source>Current boot</source>
+      <translation>Bieżący rozruch</translation>
+    </message>
+    <message>
+      <source>List boots</source>
+      <translation>Lista rozruchów</translation>
+    </message>
+    <message>
+      <source>Time range</source>
+      <translation>Zakres czasu</translation>
+    </message>
+    <message>
+      <source>Last 15 minutes</source>
+      <translation>Ostatnie 15 minut</translation>
+    </message>
+    <message>
+      <source>Last hour</source>
+      <translation>Ostatnia godzina</translation>
+    </message>
+    <message>
+      <source>Last 24 hours</source>
+      <translation>Ostatnie 24 godziny</translation>
+    </message>
+    <message>
+      <source>Custom (local time)</source>
+      <translation>Własny (czas lokalny)</translation>
+    </message>
+    <message>
+      <source>&amp;Read journal</source>
+      <translation>&amp;Odczytaj dziennik</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Anuluj</translation>
+    </message>
+    <message>
+      <source>From (local time)</source>
+      <translation>Od (czas lokalny)</translation>
+    </message>
+    <message>
+      <source>Until (local time)</source>
+      <translation>Do (czas lokalny)</translation>
+    </message>
+    <message>
+      <source>Filter by type</source>
+      <translation>Filtruj według typu</translation>
+    </message>
+    <message>
+      <source>All types</source>
+      <translation>Wszystkie typy</translation>
+    </message>
+    <message>
+      <source>Open module</source>
+      <translation>Otwórz moduł</translation>
+    </message>
+    <message>
+      <source>Timeline (Ctrl+Up / Ctrl+Down for boot order)</source>
+      <translation>Oś czasu (Ctrl+↑ / Ctrl+↓ zmienia kolejność w rozruchu)</translation>
+    </message>
+    <message>
+      <source>Evidence and next checks</source>
+      <translation>Dowody i kolejne kroki</translation>
+    </message>
+    <message>
+      <source>Reading the local journal…</source>
+      <translation>Odczytywanie lokalnego dziennika…</translation>
+    </message>
+    <message>
+      <source>Read on demand. List boots to investigate an earlier session.</source>
+      <translation>Odczyt na żądanie. Otwórz listę rozruchów, aby sprawdzić wcześniejszą sesję.</translation>
+    </message>
+    <message>
+      <source>Presets end at the last available entry of this boot.</source>
+      <translation>Gotowe zakresy kończą się na ostatnim dostępnym wpisie tego rozruchu.</translation>
+    </message>
+    <message>
+      <source>Check the time range. Start must precede end.</source>
+      <translation>Sprawdź zakres czasu. Początek musi poprzedzać koniec.</translation>
+    </message>
+    <message>
+      <source>Boot %1 · %2 · %3</source>
+      <translation>Rozruch %1 · %2 · %3</translation>
+    </message>
+    <message>
+      <source>No earlier boot is visible. Check access and journal retention.</source>
+      <translation>Brak widocznych wcześniejszych rozruchów. Sprawdź uprawnienia i okres przechowywania dziennika.</translation>
+    </message>
+    <message>
+      <source>Choose a boot. Dates show the last visible entry in local time.</source>
+      <translation>Wybierz rozruch. Daty wskazują ostatni widoczny wpis w czasie lokalnym.</translation>
+    </message>
+    <message>
+      <source>Read %1 · records %2 · groups %3</source>
+      <translation>Odczyt %1 · wpisy %2 · grupy %3</translation>
+    </message>
+    <message>
+      <source>%1 × %2</source>
+      <translation>%1 × %2</translation>
+    </message>
+    <message>
+      <source>No matching markers. Try another range or boot.</source>
+      <translation>Brak pasujących sygnałów. Sprawdź inny zakres lub rozruch.</translation>
+    </message>
+    <message>
+      <source>No readable records in this range.</source>
+      <translation>Brak dostępnych wpisów w tym zakresie.</translation>
+    </message>
+    <message>
+      <source>Most frequent: %1</source>
+      <translation>Najczęstsze zdarzenia: %1</translation>
+    </message>
+    <message>
+      <source>Only readable entries are shown. Missing records cannot rule out a failure.</source>
+      <translation>Widać tylko dostępne wpisy. Brak zapisu nie wyklucza awarii.</translation>
+    </message>
+    <message>
+      <source>Select an event to inspect the local evidence and nearby events.</source>
+      <translation>Wybierz zdarzenie, aby sprawdzić dowody i sąsiednie zdarzenia.</translation>
+    </message>
+    <message>
+      <source>No events of this type. Clear the type filter.</source>
+      <translation>Brak zdarzeń tego typu. Wyczyść filtr typu.</translation>
+    </message>
+    <message>
+      <source>Open %1</source>
+      <translation>Otwórz %1</translation>
+    </message>
+    <message>
+      <source>%1 × %2 · %3</source>
+      <translation>%1 × %2 · %3</translation>
+    </message>
+    <message>
+      <source>First %1 · last %2</source>
+      <translation>Początek %1 · koniec %2</translation>
+    </message>
+    <message>
+      <source>Nearby types (±3 min) show timing only, not causation.</source>
+      <translation>Zbieżność w czasie (±3 min) nie dowodzi związku przyczynowego.</translation>
+    </message>
+    <message>
+      <source>No other type in the available window.</source>
+      <translation>W dostępnym przedziale nie ma innych typów zdarzeń.</translation>
+    </message>
+    <message>
+      <source>%1 · %2 × %3 · %4</source>
+      <translation>%1 · %2 × %3 · %4</translation>
+    </message>
+    <message>
+      <source>Boot ID %1 · monotonic %2–%3 µs</source>
+      <translation>ID rozruchu %1 · czas monotoniczny %2–%3 µs</translation>
+    </message>
+    <message>
+      <source>First journal entry</source>
+      <translation>Pierwszy wpis dziennika</translation>
+    </message>
+    <message>
+      <source>Cursor %1</source>
+      <translation>Kursor %1</translation>
+    </message>
+    <message>
+      <source>Last journal entry</source>
+      <translation>Ostatni wpis dziennika</translation>
+    </message>
+    <message>
+      <source>Timeline export preview</source>
+      <translation>Podgląd eksportu osi czasu</translation>
+    </message>
+    <message>
+      <source>All types from this read. Exact timestamps are included. Review before sharing.</source>
+      <translation>Wszystkie typy z tego odczytu wraz z dokładnym czasem. Sprawdź treść przed udostępnieniem.</translation>
+    </message>
+    <message>
+      <source>Save JSON…</source>
+      <translation>Zapisz JSON…</translation>
+    </message>
+    <message>
+      <source>Save timeline</source>
+      <translation>Zapisz oś czasu</translation>
+    </message>
+    <message>
+      <source>JSON files (*.json)</source>
+      <translation>Pliki JSON (*.json)</translation>
+    </message>
+    <message>
+      <source>Could not save the private report.</source>
+      <translation>Nie udało się zapisać prywatnego raportu.</translation>
+    </message>
+  </context>
+  <context>
+    <name>IncidentProvider</name>
+    <message>
+      <source>Journal read timed out. Results may be incomplete.</source>
+      <translation>Przekroczono czas odczytu dziennika. Wyniki mogą być niepełne.</translation>
+    </message>
+    <message>
+      <source>Cannot start journalctl. Check that it is installed.</source>
+      <translation>Nie można uruchomić journalctl. Sprawdź, czy jest zainstalowany.</translation>
+    </message>
+    <message>
+      <source>Journal limit reached. Narrow the time range.</source>
+      <translation>Osiągnięto limit odczytu. Zawęź zakres czasu.</translation>
+    </message>
+    <message>
+      <source>Limited journal permissions. Some or all entries may be hidden.</source>
+      <translation>Ograniczone uprawnienia do dziennika. Część wpisów lub wszystkie mogą być niewidoczne.</translation>
+    </message>
+    <message>
+      <source>Journal or selected boot unavailable. Older boots may not have been retained.</source>
+      <translation>Dziennik lub wybrany rozruch jest niedostępny. Starsze wpisy mogły nie zostać zachowane.</translation>
+    </message>
+    <message>
+      <source>Journal read failed. Check the systemd version and boot availability.</source>
+      <translation>Błąd odczytu dziennika. Sprawdź wersję systemd i dostępność rozruchu.</translation>
+    </message>
+    <message>
+      <source>journalctl issued a warning. Results may be incomplete.</source>
+      <translation>journalctl zgłosił ostrzeżenie. Wyniki mogą być niepełne.</translation>
+    </message>
+    <message>
+      <source>Showing only the %1 most recent boots.</source>
+      <translation>Widoczne są tylko ostatnie rozruchy (limit %1).</translation>
+    </message>
+    <message>
+      <source>Some boot records are missing or unreadable.</source>
+      <translation>Brakuje niektórych wpisów o rozruchach lub nie można ich odczytać.</translation>
+    </message>
+    <message>
+      <source>Invalid boot or time range.</source>
+      <translation>Nieprawidłowy rozruch lub zakres czasu.</translation>
+    </message>
+    <message>
+      <source>Some journal entries were skipped or shortened.</source>
+      <translation>Część wpisów dziennika pominięto lub skrócono.</translation>
+    </message>
+  </context>
+  <context>
+    <name>SyncDialog</name>
+    <message>
+      <source>Synchronization monitoring</source>
+      <translation>Monitorowanie synchronizacji</translation>
+    </message>
+    <message>
+      <source>Use only a trusted service on 127.0.0.1. HTTP sends credentials unencrypted. They can grant full control of the service.</source>
+      <translation>Korzystaj wyłącznie z zaufanej usługi pod adresem 127.0.0.1. HTTP przesyła dane logowania bez szyfrowania. Mogą one dawać pełną kontrolę nad usługą.</translation>
+    </message>
+    <message>
+      <source>Ports and IDs are saved. Credentials stay in memory for this session only. Re-enter them after restarting or when saving changes.</source>
+      <translation>Porty i identyfikatory zostaną zapisane. Dane logowania pozostają w pamięci tylko na czas tej sesji. Wpisz je ponownie po restarcie aplikacji lub przy zapisie zmian.</translation>
+    </message>
+    <message>
+      <source>HTTP port</source>
+      <translation>Port HTTP</translation>
+    </message>
+    <message>
+      <source>One folder ID per line</source>
+      <translation>Jeden identyfikator folderu w każdym wierszu</translation>
+    </message>
+    <message>
+      <source>Folder IDs</source>
+      <translation>Identyfikatory folderów</translation>
+    </message>
+    <message>
+      <source>Use up to %1 unique folder IDs from Syncthing. Leave the device ID empty for local status only.</source>
+      <translation>Podaj maksymalnie %1 różnych identyfikatorów folderów z Syncthing. Pozostaw puste pole urządzenia, aby sprawdzać tylko stan lokalny.</translation>
+    </message>
+    <message>
+      <source>Peer device ID (optional)</source>
+      <translation>ID drugiego urządzenia (opcjonalne)</translation>
+    </message>
+    <message>
+      <source>API key</source>
+      <translation>Klucz API</translation>
+    </message>
+    <message>
+      <source>RC username</source>
+      <translation>Użytkownik RC</translation>
+    </message>
+    <message>
+      <source>RC password</source>
+      <translation>Hasło RC</translation>
+    </message>
+    <message>
+      <source>Use the credentials of an existing local RC server. Activity covers the whole rclone process. It cannot confirm that a mount is synchronized.</source>
+      <translation>Użyj danych logowania istniejącego lokalnego serwera RC. Aktywność dotyczy całego procesu rclone. Nie potwierdza synchronizacji zamontowanego zasobu.</translation>
+    </message>
+    <message>
+      <source>Forget</source>
+      <translation>Zapomnij</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>Anuluj</translation>
+    </message>
+    <message>
+      <source>Save</source>
+      <translation>Zapisz</translation>
+    </message>
+    <message>
+      <source>Save or cancel before switching providers.</source>
+      <translation>Zapisz lub anuluj zmiany przed przełączeniem źródła.</translation>
+    </message>
+    <message>
+      <source>Enter 1 to %1 distinct folder IDs, one per line.</source>
+      <translation>Podaj od 1 do %1 różnych identyfikatorów folderów, po jednym w wierszu.</translation>
+    </message>
+    <message>
+      <source>Use 1 to 64 characters per ID. Allowed characters are A–Z, a–z, 0–9, dot, underscore and hyphen.</source>
+      <translation>Identyfikator musi mieć od 1 do 64 znaków. Dozwolone są litery A–Z i a–z, cyfry 0–9, kropka, podkreślenie i łącznik.</translation>
+    </message>
+    <message>
+      <source>Enter the full device ID in eight groups of seven characters separated by hyphens.</source>
+      <translation>Podaj pełny identyfikator urządzenia w ośmiu grupach po siedem znaków, rozdzielonych łącznikami.</translation>
+    </message>
+    <message>
+      <source>Enter a key of 1 to 256 printable ASCII characters without spaces.</source>
+      <translation>Podaj klucz o długości od 1 do 256 drukowalnych znaków ASCII bez spacji.</translation>
+    </message>
+    <message>
+      <source>Enter a username (1–128 bytes, no colon) and password (1–512 bytes). Avoid control characters.</source>
+      <translation>Podaj nazwę użytkownika (1–128 bajtów, bez dwukropka) i hasło (1–512 bajtów). Pomiń znaki sterujące.</translation>
+    </message>
+    <message>
+      <source>Forget monitoring settings</source>
+      <translation>Zapomnij ustawienia monitorowania</translation>
+    </message>
+    <message>
+      <source>Remove saved settings and session credentials for %1 from the dashboard? The service and your files will be unaffected.</source>
+      <translation>Usunąć z panelu zapisane ustawienia i dane logowania bieżącej sesji dla %1? Usługa i pliki pozostaną bez zmian.</translation>
+    </message>
+  </context>
+  <context>
+    <name>SyncView</name>
+    <message>
+      <source>Not configured</source>
+      <translation>Brak konfiguracji</translation>
+    </message>
+    <message>
+      <source>Credentials required</source>
+      <translation>Wymagane dane logowania</translation>
+    </message>
+    <message>
+      <source>Reading…</source>
+      <translation>Odczytywanie…</translation>
+    </message>
+    <message>
+      <source>Access denied</source>
+      <translation>Odmowa dostępu</translation>
+    </message>
+    <message>
+      <source>Unavailable</source>
+      <translation>Niedostępne</translation>
+    </message>
+    <message>
+      <source>Timed out</source>
+      <translation>Przekroczono czas</translation>
+    </message>
+    <message>
+      <source>Redirect blocked</source>
+      <translation>Zablokowano przekierowanie</translation>
+    </message>
+    <message>
+      <source>Response too large</source>
+      <translation>Odpowiedź jest za duża</translation>
+    </message>
+    <message>
+      <source>Invalid response</source>
+      <translation>Nieprawidłowa odpowiedź</translation>
+    </message>
+    <message>
+      <source>Resource not found</source>
+      <translation>Nie znaleziono zasobu</translation>
+    </message>
+    <message>
+      <source>Local folder paused</source>
+      <translation>Wstrzymano folder lokalny</translation>
+    </message>
+    <message>
+      <source>Idle</source>
+      <translation>Bezczynność</translation>
+    </message>
+    <message>
+      <source>Syncing</source>
+      <translation>Synchronizowanie</translation>
+    </message>
+    <message>
+      <source>Active</source>
+      <translation>Aktywność</translation>
+    </message>
+    <message>
+      <source>Scanning</source>
+      <translation>Skanowanie</translation>
+    </message>
+    <message>
+      <source>Paused</source>
+      <translation>Wstrzymano</translation>
+    </message>
+    <message>
+      <source>Folder error</source>
+      <translation>Błąd folderu</translation>
+    </message>
+    <message>
+      <source>Not sharing</source>
+      <translation>Brak udostępniania</translation>
+    </message>
+    <message>
+      <source>Waiting</source>
+      <translation>Oczekiwanie</translation>
+    </message>
+    <message>
+      <source>Sharing</source>
+      <translation>Udostępnianie</translation>
+    </message>
+    <message>
+      <source>Unknown</source>
+      <translation>Stan nieznany</translation>
+    </message>
+    <message>
+      <source>Optional local monitoring</source>
+      <translation>Opcjonalne monitorowanie lokalne</translation>
+    </message>
+    <message>
+      <source>Re-enter credentials to resume monitoring.</source>
+      <translation>Wprowadź ponownie dane logowania, aby wznowić monitorowanie.</translation>
+    </message>
+    <message>
+      <source>Last sample: %1</source>
+      <translation>Ostatni pomiar: %1</translation>
+    </message>
+    <message>
+      <source>Previous byte match: %1</source>
+      <translation>Poprzednia zgodność bajtów: %1</translation>
+    </message>
+    <message>
+      <source>Active transfers: %1</source>
+      <translation>Aktywne transfery: %1</translation>
+    </message>
+    <message>
+      <source>Active checks: %1</source>
+      <translation>Aktywne kontrole: %1</translation>
+    </message>
+    <message>
+      <source>Cumulative bytes: %1</source>
+      <translation>Łącznie bajtów: %1</translation>
+    </message>
+    <message>
+      <source>Cumulative errors: %1</source>
+      <translation>Łącznie błędów: %1</translation>
+    </message>
+    <message>
+      <source>Other active RC calls: %1</source>
+      <translation>Inne aktywne wywołania RC: %1</translation>
+    </message>
+    <message>
+      <source>No reliable running IDs</source>
+      <translation>Brak wiarygodnych identyfikatorów aktywnych wywołań</translation>
+    </message>
+    <message>
+      <source>Global bytes: %1</source>
+      <translation>Bajty w indeksie klastra: %1</translation>
+    </message>
+    <message>
+      <source>Needed bytes: %1</source>
+      <translation>Potrzebne bajty: %1</translation>
+    </message>
+    <message>
+      <source>Needed items: %1</source>
+      <translation>Potrzebne elementy: %1</translation>
+    </message>
+    <message>
+      <source>Pending deletions: %1</source>
+      <translation>Oczekujące usunięcia: %1</translation>
+    </message>
+    <message>
+      <source>Receive-only changes: %1</source>
+      <translation>Zmiany w trybie tylko do odbioru: %1</translation>
+    </message>
+    <message>
+      <source>Folder errors: %1</source>
+      <translation>Błędy folderu: %1</translation>
+    </message>
+    <message>
+      <source>Peer sharing unconfirmed</source>
+      <translation>Nie potwierdzono udostępniania na drugim urządzeniu</translation>
+    </message>
+    <message>
+      <source>Syncthing · Local</source>
+      <translation>Syncthing · Lokalnie</translation>
+    </message>
+    <message>
+      <source>Syncthing · Peer</source>
+      <translation>Syncthing · Drugie urządzenie</translation>
+    </message>
+    <message>
+      <source>%1 · local</source>
+      <translation>%1 · lokalnie</translation>
+    </message>
+    <message>
+      <source>%1 · peer</source>
+      <translation>%1 · drugie urządzenie</translation>
+    </message>
+    <message>
+      <source>Transfer activity</source>
+      <translation>Aktywność transferów</translation>
+    </message>
+    <message>
+      <source>RC calls</source>
+      <translation>Wywołania RC</translation>
+    </message>
+    <message>
+      <source>Stale · %1</source>
+      <translation>Nieaktualne · %1</translation>
+    </message>
+    <message>
+      <source>Name</source>
+      <translation>Nazwa</translation>
+    </message>
+    <message>
+      <source>State</source>
+      <translation>Stan</translation>
+    </message>
+    <message>
+      <source>Byte match</source>
+      <translation>Zgodne bajty</translation>
+    </message>
+    <message>
+      <source>Last sample</source>
+      <translation>Ostatni pomiar</translation>
+    </message>
+    <message>
+      <source>Source</source>
+      <translation>Źródło</translation>
+    </message>
+    <message>
+      <source>Details</source>
+      <translation>Szczegóły</translation>
+    </message>
+    <message>
+      <source>Mounts</source>
+      <translation>Montowania</translation>
+    </message>
+    <message>
+      <source>Services</source>
+      <translation>Usługi</translation>
+    </message>
+    <message>
+      <source>Incomplete readings from %1</source>
+      <translation>Niepełne odczyty z %1</translation>
     </message>
   </context>
 </TS>

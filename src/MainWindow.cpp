@@ -3,6 +3,7 @@
 #include "AppIcon.h"
 #include "core/ModuleSettings.h"
 #include "ui/ThemeManager.h"
+#include "widgets/IncidentPage.h"
 #include "widgets/LogViewerDialog.h"
 #include "widgets/StoragePage.h"
 
@@ -119,6 +120,9 @@ void MainWindow::buildUi() {
     m_pages = {{"overview", m_overview}, {"systemd", m_systemd}, {"docker", m_docker}, {"vpn", m_vpn},
                {"mounts", m_mounts},     {"sensors", m_sensors}, {"smart", m_disks},   {"settings", settingsScroll}};
     m_pages["storage"] = new StoragePage(m_center, m_stack);
+    auto* incidents = new IncidentPage(m_center, m_stack);
+    m_pages.insert("incidents", incidents);
+    connect(incidents, &IncidentPage::navigate, this, &MainWindow::navigate);
     QHash<QString, QTreeWidgetItem*> groups;
     for (const auto& module : centerModules()) {
         QTreeWidgetItem* entry = nullptr;

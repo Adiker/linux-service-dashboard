@@ -9,6 +9,7 @@ url="https://github.com/Adiker/linux-service-dashboard"
 license=('LicenseRef-unknown')
 depends=(
   'qt6-base'
+  'curl'
   'polkit'
   'smartmontools'
   'util-linux'

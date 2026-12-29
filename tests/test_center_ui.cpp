@@ -252,6 +252,17 @@ class CenterUiTests : public QObject {
             }
             QFAIL("Module missing from sidebar");
         };
+        for (const auto& id : {QString("storage"), QString("incidents"), QString("sync")}) {
+            select("overview");
+            auto* shortcut = window.findChild<QPushButton*>("overview_" + id);
+            QVERIFY(shortcut && shortcut->isVisible());
+            QCOMPARE(shortcut->accessibleName(), centerTitle(id));
+            shortcut->click();
+            QCOMPARE(nav->currentItem()->data(0, Qt::UserRole).toString(), id);
+            QCOMPARE(center->storage.active(), id == "storage");
+            QVERIFY(!center->incidents.busy());
+            QVERIFY(!center->sync.busy());
+        }
         // Exercise all pages without invoking control, launch, restore or SMART actions.
         for (const auto& module : centerModules()) {
             select(module.id);

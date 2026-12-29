@@ -49,6 +49,8 @@ QVector<ModuleDescriptor> centerModules() {
          true},
         {"tools", t(QT_TRANSLATE_NOOP("Modules", "Tools and environments")), t(QT_TRANSLATE_NOOP("Modules", "Software and environments")),
          "", true},
+        {"incidents", t(QT_TRANSLATE_NOOP("Modules", "Incident Center")), t(QT_TRANSLATE_NOOP("Modules", "Diagnostics and settings")),
+         "journalctl", true},
         {"events", t(QT_TRANSLATE_NOOP("Modules", "Events and diagnostics")), t(QT_TRANSLATE_NOOP("Modules", "Diagnostics and settings")),
          ""},
         {"settings", t(QT_TRANSLATE_NOOP("Modules", "Settings")), t(QT_TRANSLATE_NOOP("Modules", "Diagnostics and settings")), ""}};

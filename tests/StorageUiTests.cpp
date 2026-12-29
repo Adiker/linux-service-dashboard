@@ -1,5 +1,8 @@
+#include "SyncHttpStub.h"
 #include "src/core/SystemCenter.h"
+#include "src/services/IncidentReport.h"
 #include "src/ui/ThemeManager.h"
+#include "src/widgets/IncidentPage.h"
 #include "src/widgets/StoragePage.h"
 
 #include <QApplication>
@@ -7,13 +10,17 @@
 #include <QLineEdit>
 #include <QProcess>
 #include <QPushButton>
+#include <QScopeGuard>
+#include <QSemaphore>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTabWidget>
 #include <QTemporaryDir>
+#include <QThreadPool>
 #include <QTranslator>
 #include <QTreeWidget>
 #include <QtTest>
+#include <utility>
 
 using namespace Storage;
 
@@ -40,7 +47,10 @@ int fixtureWorker() {
     const auto media = fixture().mounts.rows[1].id;
     Reply reply;
     if (bytes == request(Request::Measure, media, {}, false)) {
-        reply.capacity = {100ULL << 30, 6ULL << 30, 2ULL << 30, 0, 0};
+        reply.capacity = {100ULL << 30, 0, 0, 0, 0};
+    } else if (bytes == request(Request::Scan, media, "slow", false)) {
+        QThread::sleep(10);
+        return 1;
     } else if (bytes == request(Request::Scan, media, "var/cache", false)) {
         reply.scan.state = ScanState::Partial;
         reply.scan.rows = {{"remux", 123456789}, {"small", 4096}};
@@ -149,6 +159,97 @@ class StorageUiTests : public QObject {
         page.show();
         QVERIFY(!center.storage.active());
         QVERIFY(center.search("scratch-media").rows.isEmpty());
+    }
+
+    void fullDiskDuringSyncOutage() {
+        QSettings settings;
+        settings.clear();
+        for (const auto& module : centerModules())
+            settings.setValue("modules/" + module.id, module.id == "storage" || module.id == "sync" || module.id == "incidents");
+
+        QTemporaryDir bin;
+        QVERIFY(bin.isValid());
+        QFile journal(bin.filePath("journalctl"));
+        QVERIFY(journal.open(QIODevice::WriteOnly));
+        journal.write(R"SH(#!/bin/sh
+echo read >> "$PATH/called"
+echo '{"__REALTIME_TIMESTAMP":"1700000000000000","__MONOTONIC_TIMESTAMP":"1000000","__CURSOR":"private-cursor","_BOOT_ID":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","_SYSTEMD_UNIT":"private.service","MESSAGE":"private-write: ENOSPC"}'
+)SH");
+        QVERIFY(journal.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner));
+        journal.close();
+        const auto path = qgetenv("PATH");
+        const auto restore = qScopeGuard([path] { qputenv("PATH", path); });
+        qputenv("PATH", bin.path().toUtf8());
+
+        auto* pool = QThreadPool::globalInstance();
+        const auto threads = pool->maxThreadCount();
+        pool->setMaxThreadCount(1);
+        auto gate = std::make_shared<QSemaphore>();
+        auto entered = std::make_shared<QSemaphore>();
+        const auto release = qScopeGuard([&] {
+            gate->release();
+            pool->setMaxThreadCount(threads);
+        });
+        SystemCenter center(nullptr, [gate, entered, first = std::make_shared<bool>(true)] {
+            if (!std::exchange(*first, false)) {
+                entered->release();
+                gate->tryAcquire(1, 5000);
+            }
+            return fixture();
+        });
+        IncidentPage page(&center);
+        page.show();
+        center.refreshScheduled();
+        center.refresh("incidents");
+        auto& storage = center.storage;
+        storage.setActive(true);
+        const auto id = fixture().mounts.rows[1].id;
+        QTRY_VERIFY(storage.valid());
+        storage.watch(id);
+        QTRY_COMPARE(storage.reading(id).state, ReadingState::Current);
+        QCOMPARE(storage.reading(id).capacity.available, 0ULL);
+        QVERIFY(center.snapshot("storage").rows.at(1).attention);
+        QVERIFY(!QFile::exists(bin.filePath("called")));
+
+        storage.investigate(id, "slow", false);
+        storage.refresh();
+        QTRY_VERIFY(entered->available());
+        SyncHttpStub server; // Keep a request open until the provider times it out.
+        QVERIFY(center.sync.configureSyncthing({server.serverPort(), {"private-folder"}}, "private-key"));
+        QTRY_COMPARE(server.requests.size(), 1);
+        QVERIFY(storage.scanning());
+        QCOMPARE(storage.reading(id).state, ReadingState::Stale);
+
+        auto* read = page.findChild<QPushButton*>("incidentRead");
+        auto* open = page.findChild<QPushButton*>("incidentOpen");
+        QVERIFY(read && open);
+        QSignalSpy ready(&center.incidents, &IncidentProvider::timelineReady);
+        QSignalSpy navigation(&page, &IncidentPage::navigate);
+        read->click();
+        QTRY_COMPARE_WITH_TIMEOUT(ready.size(), 1, 1500);
+        QVERIFY(storage.scanning() && center.sync.busy());
+        auto timeline = ready.first().first().value<Incidents::Timeline>();
+        QCOMPARE(timeline.groups.size(), 1);
+        QCOMPARE(timeline.groups.first().kind, Incidents::Kind::NoSpace);
+        QVERIFY(!Incidents::Report(timeline, false).json().contains("private"));
+        QTRY_VERIFY(!center.sync.busy());
+        QCOMPARE(center.sync.samples().first().read, Sync::Read::Timeout);
+        QVERIFY(!center.snapshot("sync").error.isEmpty());
+        QVERIFY(!center.diagnosticReport().toJson().contains("private"));
+        QVERIFY(open->isEnabled());
+        open->click();
+        QCOMPARE(navigation.size(), 1);
+        QCOMPARE(navigation.first().first().toString(), "storage");
+        QVERIFY(storage.scanning());
+        storage.cancel();
+        QTRY_VERIFY(!storage.busy());
+        QCOMPARE(storage.result().state, ScanState::Cancelled);
+        storage.setActive(false);
+        page.hide();
+        settings.setValue("modules/storage", false);
+        page.show();
+        QVERIFY(!open->isEnabled());
+        settings.clear();
     }
 
     void applicationEntry() {

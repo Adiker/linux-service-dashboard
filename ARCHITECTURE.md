@@ -5,7 +5,7 @@ The application is a local C++20 / Qt 6 Widgets program with short-lived collect
 ## Structure and data flow
 
 - `src/core/`: shared snapshots, module descriptors, refresh coordination, settings/profile/history stores, bounded events and command execution.
-- `src/services/`: native DBus/CLI providers, structured inventories, bounded local-file discovery and specialist tool launching.
+- `src/services/`: native DBus/CLI providers, opt-in loopback API reads, structured inventories, bounded local-file discovery and specialist tool launching.
 - `src/models/`: existing table models and stable row identities.
 - `src/widgets/`: grouped navigation content, common tree-table pages, metric chart, existing disk/service/mount pages and dialogs.
 - `src/utils/`: parsing helpers, table persistence and filter/detail/selection utilities.
@@ -15,7 +15,7 @@ The application is a local C++20 / Qt 6 Widgets program with short-lived collect
 `MainWindow` owns one `SystemCenter`. It builds pages from stable module IDs and a grouped sidebar. Existing pages borrow shared providers; overview/search use their published snapshots. There are no separate overview collectors.
 
 1. A page or scheduler requests a module refresh.
-2. Providers collect asynchronously with one in-flight request per context/module.
+2. Providers collect asynchronously with one in-flight request per context. The two optional synchronization endpoints have independent contexts.
 3. `SystemCenter::publish` stores successful rows and their timestamp. Failure retains previous rows/time and marks them stale; partial initial data carries an error rather than a successful timestamp.
 4. Visible pages render cached data. Hidden tree pages defer rendering until navigation, avoiding repeated catalog rebuilds.
 5. Shared service/timer/mount/container data supplies backup, synchronization and server views. Source failures remain failures in derived views.
@@ -32,6 +32,15 @@ Regular enabled-module refresh defaults to 30 seconds. App/package/autostart/VM/
 `CommandRunner` uses QProcess with closed stdin, stable command locale, timeout and bounded output. It deduplicates active contexts, caps each output stream at 2 MiB and retains at most 100 failure summaries without arguments/output. Truncated structured output is a failure. Logs can show retained stdout/stderr and the truncation marker. Shutdown disconnects completion callbacks before terminating owned collector processes; separately launched applications are not owned collectors.
 
 ## Providers and identities
+
+### Incident Center
+
+`SystemCenter` owns one `IncidentProvider`. The `incidents` module is on demand and excluded from generic refresh. Only **List boots** and **Read journal** on the visible, enabled `IncidentPage` start collection. A new query clears the previous result. Hiding the page cancels a pending read. The provider keeps one active job and at most one replacement, cancels superseded jobs and ignores their queued completions. A dedicated single-thread pool keeps journal reads independent of storage discovery and other global QtConcurrent tasks. The worker owns its `QProcess` and never accesses widgets.
+
+- **Collection.** Qt Concurrent runs [journalctl](https://www.freedesktop.org/software/systemd/man/latest/journalctl.html) directly with closed stdin, a fixed locale, no pager and the user's privileges. Each operation has a 10-second deadline and a 16 KiB stderr cap. The boot list accepts JSON or the older UTC text table and keeps up to 32 boots within 64 KiB. Presets for earlier boots use the last entry time from that list. Reads select the current boot or a validated 32-digit hex ID and pass inclusive Unix seconds through `--since` and `--until`. The final second includes all its microseconds.
+- **Limits.** The reader requests newest-first JSON with one extra row to detect truncation. It retains at most 4096 records and 4 MiB. If an older systemd rejects `--output-fields`, it retries without that option under the same deadline. Timeout, output overflow or cancellation kills the child. A partial read can still supply complete lines with a warning. Errors use fixed summaries. [systemd 257 enables quiet mode for JSON](https://github.com/systemd/systemd/blob/v257/src/journal/journalctl.c), so an otherwise successful query can omit inaccessible logs.
+- **Evidence.** `IncidentTimeline.cpp` parses [journal fields](https://www.freedesktop.org/software/systemd/man/latest/systemd.journal-fields.html) off the GUI thread. It rejects records over 64 KiB, missing or invalid metadata, other boot IDs and unusable messages. It deduplicates by cursor and clips long messages at 4096 UTF-16 code units. Classification combines sender context with specific fields, manager message IDs or first-line markers. New or localized message formats can go unrecognized. A boot marker or journal corruption warning alone cannot establish an unexpected reboot.
+- **Ordering.** Records sort by monotonic microseconds within one boot. The UI displays local wall time and uses monotonic values to sort the time columns. Repeats of the same type and source within 60 seconds of the first occurrence share a group with both endpoint messages and cursors. Details show up to six nearest groups of other types within ±3 minutes of the selected group. The type filter applies only to the table. Follow-up links navigate to enabled modules without issuing control or repair commands.
 
 ### Services and containers
 
@@ -55,7 +64,23 @@ Disk inventory uses lsblk. Manual SMART first tries user access, then a narrow i
 
 The existing opt-in SMART schedule keeps its minimum five-minute interval and busy guard. History uses a unique serial when available, otherwise path. Shared overview SMART state is invalidated when the disk identity at a path changes. Unread disks start as `Not checked`; only completed reads populate health. Access/authorization/unavailable errors retain provider status and per-disk tooltip details, distinct from a reported disk failure. Inventory merges require matching identity and never transfer SMART data to a replacement at the same path.
 
-Backup jobs read only whitelisted systemd outcome/exit/finish properties. Schedules match scope and timer activation target. A successful job or listed snapshot is never marked verified. Kopia only lists snapshots from an explicit existing config with closed stdin, keyring authentication disabled and credential persistence disabled. No repository is connected, initialized, restored or verified. Sync views report daemon/mount state, not completed transfers.
+Backup jobs read only whitelisted systemd outcome/exit/finish properties. Schedules match scope and timer activation target. A successful job or listed snapshot is never marked verified. Kopia only lists snapshots from an explicit existing config with closed stdin, keyring authentication disabled and credential persistence disabled. No repository is connected, initialized, restored or verified.
+
+### Synchronization evidence
+
+`SystemCenter` owns one `SyncProvider`. Saving a profile starts its first read. Subsequent `sync` refreshes use the existing scheduler or page action. `SyncView::compose` combines the latest samples with cached service and mount rows in one snapshot for the page, search and overview. Updating either inventory only rebuilds that projection. API row IDs combine the source kind with a hash of the port, folder and device. Unknown fields are ignored. Capabilities are determined from each response without an extra version or configuration request. Meter sorting uses the numeric byte match, with missing values last in both directions.
+
+`Sync::Sample` separates read outcome, observed state, optional counters and local observation time. A failed read retains that row's last sample as stale and removes its current meter. Other rows can still advance. The module timestamp uses the oldest contributing successful read, retains the previous success on partial failure and stays unset while waiting for initial data or credentials. Among API rows, only fresh folder errors trigger attention. Service health, an idle process and even a full byte match cannot certify synchronization.
+
+- [Syncthing folder status](https://docs.syncthing.net/rest/db-status-get.html) uses `GET /rest/db/status?folder=ID`. Local byte match is `100 × inSyncBytes / globalBytes` with a positive denominator and consistent `needBytes` when supplied. Unknown, paused and error states have no meter. Pending items, deletions or receive-only changes suppress a full match. The deprecated `version` is a sequence number. `stateChanged` timestamps a transition.
+- [Syncthing completion](https://docs.syncthing.net/rest/db-completion-get.html) uses `GET /rest/db/completion?folder=ID&device=ID` for one optional peer. Only `remoteState=valid` (field introduced in 1.20) allows peer counts and a percentage consistent with global and needed bytes. Empty folders and outstanding metadata or deletions with no needed bytes suppress the meter, including [Syncthing's synthetic 95%](https://github.com/syncthing/syncthing/blob/v1.29.5/lib/model/model.go#L858-L873). A blank local status prompts one local completion check without `device` (supported since 1.8). Only HTTP 404 with the exact trimmed [pause message](https://github.com/syncthing/syncthing/blob/v1.29.5/lib/model/model.go#L183) confirms a pause in this fallback. A local pause skips the peer read.
+- rclone RC receives two sequential JSON POSTs with `{}`. The [`/core/stats`](https://rclone.org/rc/#core-stats) response covers all groups. The sizes of `transferring` and `checking` indicate current activity. Omitted arrays count as empty only with valid cumulative `bytes` and `errors`. The [`/job/list`](https://rclone.org/rc/#job-list) response includes finished calls in `jobids`. Count other active RC calls only when [`runningIds` (1.72+)](https://rclone.org/changelog/#v1-72-0-2025-11-21) includes the poll's [`x-rclone-jobid`](https://github.com/rclone/rclone/blob/v1.75.2/fs/rc/rcserver/rcserver.go#L300-L304), then exclude that ID. These process-wide readings provide no per-mount progress, speed or ETA.
+
+### Loopback transport and lifecycle
+
+`SyncRequest.cpp` drives [libcurl multi](https://curl.se/libcurl/c/curl_multi_socket_action.html) from Qt socket notifiers and a single-shot timer. Each feed allows one request at a time, 10 seconds between refresh starts, 8 seconds per cycle and 2 seconds per request. A cycle covers at most 32 distinct folder IDs (up to 96 Syncthing requests including fallback and peer reads) and two independent RC requests. Header and body callbacks cap each response at 16 KiB and 128 KiB respectively, including streamed bodies. Encoded content is rejected.
+
+Only explicit ports on `http://127.0.0.1` are supported. Routes are fixed, proxies and redirects are disabled, and no existing provider config is read. The [Syncthing API key](https://docs.syncthing.net/dev/rest.html#api-key) and [RC credentials](https://rclone.org/rc/#security) travel in headers (`X-API-Key` and HTTP Basic). Trust the process listening on that port. HTTP is unencrypted and these credentials can grant control. HTTP 401/403 drops the session credential and marks the entire endpoint denied. Profile replacement, removal and shutdown destroy the corresponding feeds, requests and queued callbacks. Disabling `sync` drops both feeds' credentials and samples and removes the shared snapshot. Re-enabling or restarting requires fresh credentials.
 
 ### Storage explorer
 
@@ -95,10 +120,14 @@ Organization/application identity stays `LocalTools` / `Linux Service Dashboard`
 | `panels/<hash>` | Validated user-approved panel address |
 | `tables/*`, `centerTables/*` | Existing layouts and new tree header states; ignore automatic pre-data header changes |
 | `backups/kopiaConfig` | Explicit path to an existing repository configuration; never copied into diagnostics |
+| `sync/syncthing/{port,folders,device}`, `sync/rclone/port` | Opt-in ports and IDs only. Credentials and samples stay in memory |
+| `centerTables/sync-v2` | Six-column synchronization layout. The legacy four-column layout remains untouched |
 
 `EventStore` retains at most 1000 standardized records in application-local `events.json`, written atomically with owner-only file permissions. Records contain time/module/code, not command arguments, output or raw error text.
 
 Diagnostic export is an explicit projection: app/Qt/kernel/platform version, generation time, schema version and module ID/enabled/tool availability/count/last-success/error flags. It never serializes records, QSettings values, logs, paths, account names, device identities or network addresses. Preview precedes saving; output is owner-readable/writable.
+
+Incident evidence stays in the page model, outside shared snapshots, search, `EventStore` and QSettings. The general diagnostic report keeps its existing module fields. A separate `incident-timeline-v1` export in `IncidentReport.cpp` includes all groups from one read in boot order, regardless of table sorting or filtering. Its whitelist permits stable type codes, counts, exact Unix and monotonic endpoint timestamps in microseconds, read counters and a partial flag. Messages, sources, boot IDs, cursors and other identifying strings remain local. The preview and owner-only `QSaveFile` write use the same bytes.
 
 ## Theme and desktop integration
 
@@ -110,7 +139,7 @@ Keep desktop id `io.github.Adiker.LinuxServiceDashboard` before showing windows.
 
 ## Build, install and validation
 
-CMake requires Qt Core/Widgets/DBus/Concurrent/Test/LinguistTools. `dashboard-core` is an object library shared by the application and UI tests. Translations are embedded in the executable. Build identity records version/revision and dirty state; source archives without Git metadata report unknown revision. `--version` exits before QApplication.
+CMake requires libcurl development files and Qt Core/Widgets/DBus/Concurrent/Test/Network/LinguistTools. `sync-provider` links libcurl. Qt Network supplies the test HTTP servers. `dashboard-core` is an object library shared by the application and UI tests. Translations are embedded in the executable. Build identity records version/revision and dirty state; source archives without Git metadata report unknown revision. `--version` exits before QApplication.
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -122,19 +151,43 @@ Repeat with Debug for release validation. Existing install rules place the binar
 
 CTest targets:
 
-- `StorageMountsTests`, `CapacityHistoryTests`, `StorageIoTests`, `StorageScanTests`, `StorageProviderTests` and `StorageUiTests` cover mount aliases, unsafe targets, rate validity, identity resets, allocation, cancellation, hidden-page races, sorted navigation, both languages and all themes. The UI test supplies an isolated worker and exercises the real app entry point against a temporary history file. Run with `ctest --test-dir build -R 'Storage|Capacity' --output-on-failure`.
+- `StorageMountsTests`, `CapacityHistoryTests`, `StorageIoTests`, `StorageScanTests`, `StorageProviderTests` and `StorageUiTests` cover mount aliases, unsafe targets, rate validity, identity resets, allocation, cancellation, hidden-page races, sorted navigation, both languages and all themes. Its `fullDiskDuringSyncOutage` case uses a synthetic ENOSPC, a blocked discovery, a cancellable scan and a silent loopback endpoint. It exercises concurrent providers directly because navigating away from Storage intentionally cancels scans. The UI test supplies an isolated worker and exercises the real app entry point against a temporary history file. Run with `ctest --test-dir build -R 'Storage|Capacity' --output-on-failure`.
 - `provider-parser-tests`: baseline parsing fixtures, plain-text `sensors` fallback, `SmartDeviceRules`, `MountProfileStore`, `ServiceGroupSettings::deleteGroup`, and edge-triggered `AlertMonitor`.
 - `command-runner-tests`: missing programs, timeout, request coalescing and output bounds.
+- `incident-timeline-tests` and `incident-report-tests` cover sender attribution, misleading text, malformed input, clock jumps, grouping, proximity and the export whitelist.
+- `incident-provider-tests` uses a temporary executable to check limits, timeouts, cancellation, stale results, permissions, older output formats and event-loop responsiveness. `incident-ui-tests` exercises on-demand reads, filtering, navigation and preview with synthetic records, temporary settings, both languages and all themes.
+- `incident-journal-smoke` builds a temporary two-boot journal using [systemd-journal-remote](https://www.freedesktop.org/software/systemd/man/latest/systemd-journal-remote.service.html) in file mode. Its wrapper directs the real `journalctl` exclusively to that file. The test skips if either tool is unavailable. Set `SYSTEMD_JOURNAL_REMOTE` to override the default executable path `/usr/lib/systemd/systemd-journal-remote`.
 - `center-provider-tests`: scopes/unloaded units, Compose, schedules/outcomes, escaped names, XDG masks/localization, units and package projections.
 - `firewall-provider-tests`: private DBus fixtures check denied/allowed inspection, exact sender identity, noninteractive authorization flags, request coalescing and nested port data.
 - `smart-provider-tests`: controlled CLI responses cover health booleans, NVMe health logs, missing/null results, malformed JSON and USB attribute-only status. No hardware access or real authorization.
 - `center-ui-tests`: temporary settings, migration/report privacy, evidence boundaries, sorted action identities, stable theme/language values, all pages in both languages and responsive asynchronous inventories. It does not execute destructive actions, launch real applications or run SMART checks.
+- `sync-evidence-tests` checks missing, inconsistent, legacy and unknown fields and percentage boundaries.
+- `sync-provider-tests` exercises loopback HTTP stubs, request limits, authentication, cancellation, stale rows and profile isolation.
+- `sync-ui-tests` covers the EN/PL monitoring dialog, compact layouts, numeric sorting, mixed failures, shared identities and diagnostic privacy.
+
+The first command measures one synthetic cycle. The optional live test requires Python 3, Syncthing and rclone on PATH.
+
+```bash
+build/sync-provider-tests boundedCycle
+cmake --build build --target sync-probe
+python3 tests/live_sync.py build/sync-probe
+```
+
+Five Release runs took 10–22 ms for 32 small loopback stub responses on Debian 13 with Qt 6.8.2. This excludes real indexing and rendering costs. The live fixture uses temporary authenticated instances, a disconnected peer identity and a local file copy. Syncthing 1.29.5 and 2.2.0 both returned 0% and 100% for different folders while the peer was disconnected. rclone 1.60.1-DEV exposed only legacy job IDs. With rclone 1.75.2, only the poll itself appeared in `runningIds` even during the copy.
+
+To repeat the incident checks and inspect the full-page timing and event-loop tick count, run
+
+```bash
+ctest --test-dir build -R '^incident-' --output-on-failure
+build/incident-provider-tests fullPageKeepsEventLoopResponsive
+QT_QPA_PLATFORM=offscreen QT_SCALE_FACTOR=1.5 build/incident-ui-tests
+```
 
 Use offscreen/minimal startup checks and normal Wayland/XWayland sessions when available. UI test `LSD_CAPTURE_DIR` writes local review PNGs; `QT_SCALE_FACTOR` supports per-process scaling checks without changing desktop settings. Do not publish host-data screenshots without reviewing them.
 
 ## Limits
 
-Structured task views require a systemctl version with JSON output; older versions report unavailable. Optional tools/permissions/daemons may limit data. Backups/sync/GPU configuration remain in their native tools; synchronization progress, repository verification and cloud account credentials are not implemented. Raw command/tool output remains in its original language. Destructive operations are intentionally excluded from automated live-system tests.
+Structured task views require a systemctl version with JSON output; older versions report unavailable. Optional tools/permissions/daemons may limit data. Backup, synchronization and GPU configuration remain in their native tools. The dashboard does not verify repositories or manage cloud accounts. Raw command/tool output remains in its original language. Destructive operations are intentionally excluded from automated live-system tests.
 
 
 

@@ -26,6 +26,7 @@ class CenterPage : public QWidget {
   private:
     QHBoxLayout* m_actions = nullptr;
     QHash<QString, QLabel*> m_cards;
+    QHash<QString, QPushButton*> m_shortcuts;
     QHBoxLayout* m_extraActions = nullptr;
     QLabel* m_activity = nullptr;
     MetricChart* m_chart = nullptr;
