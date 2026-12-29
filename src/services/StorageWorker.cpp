@@ -1,7 +1,11 @@
 #include "StorageWorker.h"
 
+#include <QCryptographicHash>
 #include <QDataStream>
 #include <QFile>
+#include <algorithm>
+#include <fcntl.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 namespace Storage {
@@ -11,13 +15,20 @@ QByteArray request(Request kind, const QString& id, const QByteArray& relativePa
     return QByteArray::number(int(kind)) + '\n' + id.toLatin1() + '\n' + relativePath.toBase64() + '\n' + (option ? "1" : "0");
 }
 
+QString historyKey(const QString& id, quint64 generation) {
+    if (!generation)
+        return id;
+    return QString::fromLatin1(
+        QCryptographicHash::hash(id.toLatin1() + ':' + QByteArray::number(generation), QCryptographicHash::Sha256).toHex());
+}
+
 QByteArray encodeReply(const Reply& r) {
     QByteArray bytes;
     QDataStream out(&bytes, QIODevice::WriteOnly);
     const auto& c = r.capacity;
     const auto& t = r.trend;
     const auto& s = r.scan;
-    out << r.ok << c.total << c.free << c.available << c.inodes << c.availableInodes;
+    out << r.ok << r.mountGeneration << c.total << c.free << c.available << c.inodes << c.availableInodes;
     out << t.state << t.growthBytes << t.seconds << t.bytesPerSecond << t.secondsToFull << t.storageError << quint32(t.points.size());
     for (const auto& p : t.points)
         out << p.wallMs << p.monotonicMs << p.total << p.available;
@@ -45,7 +56,7 @@ Reply decodeReply(const QByteArray& frame) {
     auto& t = r.trend;
     auto& s = r.scan;
     quint32 count = 0;
-    in >> r.ok >> c.total >> c.free >> c.available >> c.inodes >> c.availableInodes;
+    in >> r.ok >> r.mountGeneration >> c.total >> c.free >> c.available >> c.inodes >> c.availableInodes;
     in >> t.state >> t.growthBytes >> t.seconds >> t.bytesPerSecond >> t.secondsToFull >> t.storageError >> count;
     if (count > 180)
         return {};
@@ -85,12 +96,18 @@ int runWorker() {
         const int fd = openMount(m);
         if (fd < 0)
             return 1;
+        // Extended mount IDs cannot be recycled within a boot. Fall back to the
+        // boot-scoped mountinfo identity on kernels which only expose the old ID.
+#ifdef STATX_MNT_ID_UNIQUE
+        struct statx identity{};
+        if (statx(fd, "", AT_EMPTY_PATH | AT_NO_AUTOMOUNT | AT_STATX_DONT_SYNC, STATX_MNT_ID_UNIQUE, &identity) == 0 &&
+            (identity.stx_mask & STATX_MNT_ID_UNIQUE))
+            reply.mountGeneration = identity.stx_mnt_id;
+#endif
         if (args[0] == QByteArray::number(int(Request::Measure))) {
             if (const auto c = measure(fd, m.type)) {
                 reply.ok = true;
                 reply.capacity = *c;
-                if (option)
-                    reply.trend = CapacityHistory().record(id, c->total, c->available, true);
             }
         } else if (args[0] == QByteArray::number(int(Request::Scan))) {
             ScanLimits limits;
@@ -104,6 +121,13 @@ int runWorker() {
             reply.ok = true;
         }
         close(fd);
+        // A pinned descriptor may outlive an unmount. Don't publish it as current.
+        const auto after = readMounts();
+        if (!std::any_of(after.rows.cbegin(), after.rows.cend(), [&](const Mount& row) { return row.id == id && row.local; }))
+            return 1;
+        if (reply.capacity.total && option)
+            reply.trend =
+                CapacityHistory().record(historyKey(id, reply.mountGeneration), reply.capacity.total, reply.capacity.available, true);
         send(reply);
         return 0;
     }

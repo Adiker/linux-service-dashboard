@@ -2503,6 +2503,14 @@ Lokalne centrum systemu, zbudowane z Qt %2.</translation>
   <context>
     <name>StoragePage</name>
     <message>
+      <source> · If sustained, space may run out in under a minute.</source>
+      <translation> · Przy tym tempie miejsce może się skończyć za mniej niż minutę.</translation>
+    </message>
+    <message>
+      <source> · no deleted files confirmed</source>
+      <translation> · nie potwierdzono usuniętych plików</translation>
+    </message>
+    <message>
       <location filename="../src/widgets/StoragePage.cpp" line="71" />
       <source>Limits</source>
       <translation>Limity</translation>
@@ -2650,7 +2658,7 @@ Skanowanie szereguje do 20 katalogów według liczby przydzielonych bloków. Pli
     </message>
     <message>
       <location filename="../src/widgets/StoragePage.cpp" line="284" />
-      <source>&amp;Stop</source>
+      <source>S&amp;top</source>
       <translation>&amp;Zatrzymaj</translation>
     </message>
     <message>

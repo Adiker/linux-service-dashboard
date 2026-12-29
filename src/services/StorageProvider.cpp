@@ -12,9 +12,22 @@ Provider::Provider(QObject* parent, Discover discover, QString executable)
       m_executable(executable.isEmpty() ? QCoreApplication::applicationFilePath() : executable) {
     m_tick.setInterval(5000);
     connect(&m_tick, &QTimer::timeout, this, &Provider::refresh);
+    m_discoveryDeadline.setSingleShot(true);
+    m_discoveryDeadline.setInterval(10000);
+    connect(&m_discoveryDeadline, &QTimer::timeout, this, [this] {
+        // A delayed proc/sysfs read still owns its slot. Reject its eventual result.
+        ++m_generation;
+        m_previous = {};
+        m_io = {};
+        m_mounts.valid = false;
+        if (scanning())
+            cancel();
+        watch({});
+    });
     m_deadline.setSingleShot(true);
     connect(&m_deadline, &QTimer::timeout, this, [this] { abort(true); });
     connect(&m_discovery, &QFutureWatcher<Discovery>::finished, this, [this] {
+        m_discoveryDeadline.stop();
         if (!active()) {
             setActive(false);
             return;
@@ -23,7 +36,8 @@ Provider::Provider(QObject* parent, Discover discover, QString executable)
             refresh();
             return;
         }
-        const auto d = m_discovery.result();
+        const auto age = m_started.msecsTo(QDateTime::currentDateTime());
+        const auto d = age >= 0 && age <= m_discoveryDeadline.interval() ? m_discovery.result() : Discovery{};
         m_io = compareIo(m_previous, d.io);
         m_previous = d.io;
         if (d.mounts.valid) {
@@ -84,6 +98,7 @@ void Provider::setActive(bool visible) {
         refresh();
     } else {
         m_tick.stop();
+        m_discoveryDeadline.stop();
         cancel();
         m_watch.clear();
         m_scanId.clear();
@@ -93,7 +108,8 @@ void Provider::setActive(bool visible) {
         m_previous = {};
         m_io = {};
         stale();
-        publish();
+        if (m_mounts.valid || !m_mounts.rows.isEmpty())
+            publish();
     }
 }
 
@@ -102,8 +118,16 @@ void Provider::refresh() {
         setActive(false);
         return;
     }
+    if (!m_watch.isEmpty()) {
+        const auto last = reading(m_watch);
+        const auto age = last.measured.msecsTo(QDateTime::currentDateTime());
+        if (last.state == ReadingState::Current && (age < 0 || age > 15000))
+            watch({});
+    }
     if (m_discovery.isRunning())
         return;
+    m_started = QDateTime::currentDateTime();
+    m_discoveryDeadline.start();
     m_pending = m_generation;
     m_discovery.setFuture(QtConcurrent::run(m_discover));
 }
@@ -124,6 +148,9 @@ void Provider::watch(const QString& id) {
 void Provider::investigate(const QString& id, const QByteArray& relative, bool deleted) {
     if (!active() || busy() || !mount(id).local || relative.isEmpty() || relative.size() >= 4096)
         return;
+    // Exclusive worker. Never resume an automatic probe after a blocked scan.
+    if (!m_watch.isEmpty())
+        watch({});
     m_result = {};
     m_scanId = id;
     m_path = relative;
@@ -195,7 +222,7 @@ void Provider::abort(bool timeout) {
     m_deadline.stop();
     m_aborted = true;
     m_worker->kill();
-    if (scanning()) {
+    if (m_request == Request::Scan) {
         m_result.state = timeout ? ScanState::Partial : ScanState::Cancelled;
         m_result.timedOut = timeout;
     } else if (m_request == Request::Measure) {
@@ -220,13 +247,13 @@ void Provider::finish(bool success) {
             emit cleared(success);
         } else if (m_request == Request::Scan) {
             if (!success)
-                m_result.state = ScanState::Unavailable;
+                m_result = {};
         } else if (m_jobId == m_watch && mount(m_watch).local) {
             auto& reading = m_readings[m_watch];
             if (success) {
                 const auto c = m_reply.capacity;
                 reading = {ReadingState::Current, c, QDateTime::currentDateTime()};
-                m_trend = m_persist ? m_reply.trend : m_history.record(m_watch, c.total, c.available);
+                m_trend = m_persist ? m_reply.trend : m_history.record(historyKey(m_watch, m_reply.mountGeneration), c.total, c.available);
             } else {
                 reading.state = ReadingState::Failed;
                 m_watch.clear();

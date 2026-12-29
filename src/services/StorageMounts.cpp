@@ -59,7 +59,7 @@ MountList parseMounts(const QByteArray& mountinfo, const QByteArray& boot) {
             return {};
         const bool block = !m.device.startsWith("0:");
         m.local = block && localType(m.type) && !boot.isEmpty();
-        if ((!m.local && m.type != "tmpfs") || targets.contains(m.target))
+        if ((!m.local && m.type != "tmpfs" && m.type != "btrfs") || targets.contains(m.target))
             unsafe.insert(m.target);
         targets.insert(m.target);
         // Keep relevant unsupported filesystems visible. Never inspect their sources or paths.
@@ -113,7 +113,7 @@ int openMount(const Mount& mount) {
     if (fd < 0)
         return -1;
     struct statx info{};
-    if (statx(fd, "", AT_EMPTY_PATH | AT_NO_AUTOMOUNT, STATX_MNT_ID, &info) == 0 && (info.stx_mask & STATX_MNT_ID) &&
+    if (statx(fd, "", AT_EMPTY_PATH | AT_NO_AUTOMOUNT | AT_STATX_DONT_SYNC, STATX_MNT_ID, &info) == 0 && (info.stx_mask & STATX_MNT_ID) &&
         info.stx_mnt_id == mount.number &&
         QByteArray::number(info.stx_dev_major) + ':' + QByteArray::number(info.stx_dev_minor) == mount.device)
         return fd;
@@ -122,7 +122,7 @@ int openMount(const Mount& mount) {
 }
 
 std::optional<Capacity> capacity(quint64 unit, quint64 blocks, quint64 free, quint64 available, quint64 inodes, quint64 availableInodes) {
-    if (!unit || !blocks || free > blocks || available > free || blocks > UINT64_MAX / unit)
+    if (!unit || !blocks || free > blocks || available > free || blocks > INT64_MAX / unit)
         return {};
     Capacity result{unit * blocks, unit * free, unit * available};
     if (inodes && availableInodes <= inodes) {

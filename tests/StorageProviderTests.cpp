@@ -201,6 +201,8 @@ class StorageProviderTests : public QObject {
         QVERIFY(worker.prepare(progress(), true));
         provider.investigate(id, "scratch", false);
         QTRY_COMPARE(provider.result().entries, 24);
+        QVERIFY(provider.watching().isEmpty());
+        QCOMPARE(provider.reading(id).state, ReadingState::Stale);
         generation->store(31);
         provider.refresh();
         const auto replacement = fixture(31).mounts.rows.first().id;
@@ -233,9 +235,10 @@ class StorageProviderTests : public QObject {
         QTRY_COMPARE(gate->calls.load(), 1);
         for (int i = 0; i < 10; ++i)
             provider.refresh();
+        QSignalSpy snapshots(&provider, &Provider::snapshotReady);
         provider.setActive(false);
         provider.refresh();
-        QSignalSpy snapshots(&provider, &Provider::snapshotReady);
+        QCOMPARE(snapshots.size(), 0);
         provider.setActive(true);
         gate->release.release();
         QTRY_VERIFY(provider.mount(fixture(31).mounts.rows.first().id).local);

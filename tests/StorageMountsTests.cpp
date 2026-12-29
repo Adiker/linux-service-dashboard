@@ -30,6 +30,10 @@ class StorageMountsTests : public QObject {
         QVERIFY(m.rows[0].id != parseMounts(fixture, "new").rows[0].id);
         QVERIFY(m.rows[0].id != parseMounts(QByteArray(fixture).replace("30 22", "60 22"), "boot").rows[0].id);
         QVERIFY(m.rows[0].id != parseMounts(QByteArray(fixture).replace("rw - ext4", "ro - ext4"), "boot").rows[0].id);
+        QVERIFY(historyKey(m.rows[0].id, 100) != historyKey(m.rows[0].id, 101));
+        QCOMPARE(historyKey(m.rows[0].id, 0), m.rows[0].id);
+        const auto overmounted = parseMounts(fixture + "46 30 0:58 / /local\\040drive rw - autofs systemd-1 rw\n", "boot");
+        QVERIFY(!overmounted.rows[1].local);
         QVERIFY(!parseMounts(fixture + "truncated", "boot").valid);
         QVERIFY(!parseMounts(fixture + "malformed\n", "boot").valid);
         QVERIFY(!parseMounts(fixture, {}).rows[0].local);

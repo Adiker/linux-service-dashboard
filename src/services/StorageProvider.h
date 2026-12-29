@@ -36,7 +36,7 @@ class Provider : public QObject {
     void clearHistory();
     bool active() const;
     bool busy() const { return m_worker; }
-    bool scanning() const { return busy() && m_request == Request::Scan; }
+    bool scanning() const { return busy() && !m_aborted && m_request == Request::Scan; }
     QString watching() const { return m_watch; }
     Mount mount(const QString& id) const;
     Reading reading(const QString& id) const { return m_readings.value(id); }
@@ -58,7 +58,8 @@ class Provider : public QObject {
     void finish(bool success);
     void consume();
     void stale();
-    QTimer m_tick, m_deadline;
+    QTimer m_tick, m_deadline, m_discoveryDeadline;
+    QDateTime m_started;
     bool m_active = false, m_aborted = false, m_persist = false;
     int m_generation = 0, m_pending = 0;
     Discover m_discover;

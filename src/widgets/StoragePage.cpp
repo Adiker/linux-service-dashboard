@@ -288,7 +288,7 @@ void StoragePage::details() {
     const auto m = p.mount(m_selected);
     const bool watching = !p.watching().isEmpty();
     m_watch->setEnabled(m.local && (!p.busy() || watching));
-    m_watch->setText(watching ? tr("&Stop") : tr("&Watch"));
+    m_watch->setText(watching ? tr("S&top") : tr("&Watch"));
     m_pin->setEnabled(!m.id.isEmpty());
     m_pin->setText(m_center->isFavorite("storage", m_selected) ? tr("&Unpin") : tr("&Pin"));
     m_clear->setEnabled(!p.busy());
@@ -336,7 +336,9 @@ void StoragePage::showTrend() {
     else if (t.state == TrendState::Measured || t.state == TrendState::Sustained) {
         summary = tr("Net growth %1 in %2 s · %3/s")
                       .arg(bytes(t.growthBytes), locale().toString(t.seconds, 'f', 1), bytes(qRound64(t.bytesPerSecond)));
-        if (t.state == TrendState::Sustained)
+        if (t.state == TrendState::Sustained && t.secondsToFull < 60)
+            summary += tr(" · If sustained, space may run out in under a minute.");
+        else if (t.state == TrendState::Sustained)
             summary +=
                 tr(" · If sustained, space may run out in about %1 min.").arg(locale().toString(qMax(1, qRound(t.secondsToFull / 60))));
         else
@@ -361,7 +363,7 @@ void StoragePage::showScan() {
     using namespace Storage;
     const auto& p = m_center->storage;
     m_results->clear();
-    if (m_selected.isEmpty() || p.scanId() != m_selected) {
+    if (m_selected.isEmpty() || p.scanId() != m_selected || p.scanPath() != m_path->text()) {
         m_scanStatus->setText(tr("Read-only · 8 levels · 50,000 entries · 5 s. Use a relative directory without links or parent steps."));
         return;
     }
@@ -389,13 +391,17 @@ void StoragePage::showScan() {
         state += tr(" · entry limit");
     if (r.depthLimited)
         state += tr(" · depth limit");
-    state += tr(" · %1 entries · %2 errors · %3 skipped · direct files %4")
-                 .arg(r.entries)
-                 .arg(r.errors)
-                 .arg(r.skipped)
-                 .arg(bytes(r.directBytes));
+    if (r.entries || r.state == ScanState::Complete)
+        state += tr(" · %1 entries · %2 errors · %3 skipped · direct files %4")
+                     .arg(r.entries)
+                     .arg(r.errors)
+                     .arg(r.skipped)
+                     .arg(bytes(r.directBytes));
     if (r.deletedChecked || r.deletedPartial) {
-        state += tr(" · deleted open ≥ %1 (%2 files)").arg(bytes(r.deletedBytes)).arg(r.deletedFiles);
+        if (r.deletedFiles)
+            state += tr(" · deleted open ≥ %1 (%2 files)").arg(bytes(r.deletedBytes)).arg(r.deletedFiles);
+        else
+            state += tr(" · no deleted files confirmed");
         if (r.deletedPartial)
             state += tr(" · incomplete access");
     }
