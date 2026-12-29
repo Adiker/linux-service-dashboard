@@ -15,7 +15,16 @@
 #include <QSysInfo>
 #include <QUrl>
 
-SystemCenter::SystemCenter(QObject* parent) : QObject(parent) {
+SystemCenter::SystemCenter(QObject* parent, Storage::Provider::Discover discover, QString storageExecutable)
+    : QObject(parent), storage(nullptr, std::move(discover), std::move(storageExecutable)) {
+    connect(&storage, &Storage::Provider::snapshotReady, this, [this](const auto& headers, const auto& rows, const QString& error) {
+        if (!error.isEmpty()) {
+            // Retain last successful data but never carry a fresh low-space alert across a failed inventory.
+            auto& cache = m_snapshots["storage"];
+            cache.rows = rows;
+        }
+        publish("storage", headers, rows, error);
+    });
     connect(this, &SystemCenter::requestRefresh, &inventory, &InventoryProvider::refresh);
     connect(&inventory, &InventoryProvider::ready, this,
             [this](const QString& id, const QStringList& headers, const auto& rows, const QString& error) {
@@ -223,6 +232,10 @@ void SystemCenter::refresh(const QString& id) {
     }
     if (id == "events") {
         updateEvents();
+        return;
+    }
+    if (id == "storage") {
+        storage.refresh();
         return;
     }
     if (id == "settings")

@@ -23,6 +23,8 @@ QVector<ModuleDescriptor> centerModules() {
         {"smart", t(QT_TRANSLATE_NOOP("Modules", "Disks / SMART")), t(QT_TRANSLATE_NOOP("Modules", "Data and disks")), "lsblk"},
         {"filesystems", t(QT_TRANSLATE_NOOP("Modules", "Partitions and capacity")), t(QT_TRANSLATE_NOOP("Modules", "Data and disks")),
          "lsblk"},
+        {"storage", t(QT_TRANSLATE_NOOP("Modules", "Storage pressure and I/O")), t(QT_TRANSLATE_NOOP("Modules", "Data and disks")), "",
+         true},
         {"mounts", t(QT_TRANSLATE_NOOP("Modules", "Mounts")), t(QT_TRANSLATE_NOOP("Modules", "Data and disks")), "findmnt"},
         {"backups", t(QT_TRANSLATE_NOOP("Modules", "Backups")), t(QT_TRANSLATE_NOOP("Modules", "Backups and synchronization")),
          "systemctl"},

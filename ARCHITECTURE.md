@@ -1,6 +1,6 @@
 # Architecture — Linux Service Dashboard
 
-The application is a single local C++20 / Qt 6 Widgets process. It adds no network listener, account system or background daemon. `AGENTS.md` defines repository workflow and operational guardrails.
+The application is a local C++20 / Qt 6 Widgets program with short-lived collector processes. It adds no network listener, account system or background daemon. `AGENTS.md` defines repository workflow and operational guardrails.
 
 ## Structure and data flow
 
@@ -57,6 +57,16 @@ The existing opt-in SMART schedule keeps its minimum five-minute interval and bu
 
 Backup jobs read only whitelisted systemd outcome/exit/finish properties. Schedules match scope and timer activation target. A successful job or listed snapshot is never marked verified. Kopia only lists snapshots from an explicit existing config with closed stdin, keyring authentication disabled and credential persistence disabled. No repository is connected, initialized, restored or verified. Sync views report daemon/mount state, not completed transfers.
 
+### Storage explorer
+
+`storage` is an on-demand module. `SystemCenter::storage` supplies one provider for the native page and publishes a narrow mount projection for search, favorites, overview and edge-triggered attention. The standard module checkbox gates new requests. Leaving the page stops its five-second timer, invalidates pending results, cancels the active worker and resets the I/O baseline. No SMART or mount action is involved.
+
+- **Discovery.** One Qt Concurrent request reads bounded kernel metadata. It accepts at most 2 MiB of mountinfo, 8,192 records and 512 displayed filesystems. A delayed discovery expires after 10 seconds and keeps its slot until it returns. A boot-scoped SHA-256 digest of the mountinfo record distinguishes changed IDs, roots, targets, sources and options. Block aliases collapse by major/minor. A filesystem root is preferred over a subtree bind. Unsupported ancestors and stacked targets prevent measurement. A mountinfo digest does not prove physical locality or provide a permanent disk serial.
+- **Worker.** The same executable starts in private `--storage-worker` mode before QApplication, without elevation. A single bounded request on stdin selects an opaque mount ID and supplies any relative path. Replies are framed on stdout. A fresh mount list, cache-only symlink-free `openat2`, descriptor `statx` mount/device checks and final inventory revalidation protect against replacement. The provider applies a 2.5 s deadline to capacity or history removal and 6.5 s to scans. It kills overdue work without synchronously waiting in the GUI and retains the slot until process exit. An uninterruptible kernel wait can prevent further work until the driver recovers.
+- **Trends.** Available bytes use `f_bavail × f_frsize`. The difference from `f_bfree` is withheld space. Only fixed ext inode pools contribute inode warnings. Persistent history uses `capacity-v1.dat`, bounded binary records, nonblocking directory locking, owner checks and atomic replacement. Extended mount IDs strengthen the history key where available. Older kernels can recycle a legacy mount ID. A resize, clock discrepancy above two seconds, intervals outside 1–90 seconds or a step above 64 GiB/s breaks the rate window. Each interval must be positive and within a factor of three of the mean before projecting exhaustion. Historic points outside the window are displayed separately from the current rate.
+- **I/O.** Up to 512 device rows from `/proc/diskstats` are bracketed by sysfs identity checks. Disk sequence numbers are used when available, with weaker inode identity on older kernels. Deltas use 512-byte sectors and monotonic intervals of 250 ms to 30 seconds. Suspend gaps, resets, replacement and missing identity suppress rates. Kernel I/O ticks approximate busy time. Weighted ticks divided by elapsed time estimate outstanding requests. Impossible percentages and unsupported timers are omitted. The PSI avg10 fields come from `/proc/pressure/io` independently of any device.
+- **Investigation.** Descriptor-relative traversal uses `RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_XDEV` plus per-entry mount checks. Every name is pinned before descent. Ranking uses `stx_blocks × 512` and one inode set. Progress includes the current subtree. The optional deleted-open check shares the time budget, limits procfs iteration to 8,192 entries and checks mount IDs in fdinfo before and after permission-checked descriptor acquisition. It never reads process arguments or file contents. The previous result is used only for same-path, same-mount comparisons. Matching the root inode and each ranked name/inode pair avoids treating a new folder or a partial scan as a size delta. Inode reuse and changing hard-link traversal order can still affect comparisons. No scan results, paths or raw observations enter events or diagnostic export.
+
 ### Local inventories and launch
 
 `SystemInventory` discovers XDG application IDs with user precedence, Hidden/NoDisplay masks, desktop visibility, TryExec and localized names/comments. Effective desktop entries are grouped by category. Native package inventories support Pacman, dpkg-query and RPM; Flatpak installation/ref identities remain distinct. Foreign Pacman packages are not assumed to be AUR.
@@ -76,6 +86,7 @@ Organization/application identity stays `LocalTools` / `Linux Service Dashboard`
 | `modules/<id>` | Default enabled; overview/settings remain available |
 | `systemd/groups`, `systemd/group/*`, `activeGroup`, `watchedServices` | Preserve legacy groups/mirror; `systemd/showAll` distinguishes the all-services view |
 | `mounts/*` | Existing saved profiles preserved |
+| `storage/keepHistory` | Default false. Opt-in persistence applies only to subsequent Watch samples |
 | `smart/*` | Existing schedule/history preserved |
 | `theme/preference` | Stable `System`, `Light`, `Dark`, `OLED` values independent of translated labels |
 | `ui/language` | `System`, `pl`, `en`; restart to apply |
@@ -111,6 +122,7 @@ Repeat with Debug for release validation. Existing install rules place the binar
 
 CTest targets:
 
+- `StorageMountsTests`, `CapacityHistoryTests`, `StorageIoTests`, `StorageScanTests`, `StorageProviderTests` and `StorageUiTests` cover mount aliases, unsafe targets, rate validity, identity resets, allocation, cancellation, hidden-page races, sorted navigation, both languages and all themes. The UI test supplies an isolated worker and exercises the real app entry point against a temporary history file. Run with `ctest --test-dir build -R 'Storage|Capacity' --output-on-failure`.
 - `provider-parser-tests`: baseline parsing fixtures, plain-text `sensors` fallback, `SmartDeviceRules`, `MountProfileStore`, `ServiceGroupSettings::deleteGroup`, and edge-triggered `AlertMonitor`.
 - `command-runner-tests`: missing programs, timeout, request coalescing and output bounds.
 - `center-provider-tests`: scopes/unloaded units, Compose, schedules/outcomes, escaped names, XDG masks/localization, units and package projections.

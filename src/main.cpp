@@ -1,6 +1,7 @@
 #include "AppIcon.h"
 #include "BuildInfo.h"
 #include "MainWindow.h"
+#include "services/StorageMounts.h"
 
 #include <QApplication>
 #include <QCoreApplication>
@@ -18,6 +19,12 @@ int main(int argc, char* argv[]) {
             std::printf("Linux Service Dashboard %s (%s)\n", LSD_VERSION, LSD_REVISION);
             return 0;
         }
+    }
+    if (argc == 2 && std::strcmp(argv[1], "--storage-worker") == 0) {
+        QCoreApplication app(argc, argv);
+        QCoreApplication::setOrganizationName("LocalTools");
+        QCoreApplication::setApplicationName("Linux Service Dashboard");
+        return Storage::runWorker();
     }
     QApplication app(argc, argv);
     QCoreApplication::setOrganizationName("LocalTools");

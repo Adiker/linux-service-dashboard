@@ -970,6 +970,11 @@ Lokalne centrum systemu, zbudowane z Qt %2.</translation>
     </message>
     <message>
       <location filename="../src/core/CenterTypes.cpp" line="26" />
+      <source>Storage pressure and I/O</source>
+      <translation>Miejsce na dyskach i I/O</translation>
+    </message>
+    <message>
+      <location filename="../src/core/CenterTypes.cpp" line="26" />
       <source>Mounts</source>
       <translation>Montowania</translation>
     </message>
@@ -2208,4 +2213,611 @@ Lokalne centrum systemu, zbudowane z Qt %2.</translation>
     <message><source>SMART read timed out.</source><translation>Przekroczono czas odczytu SMART.</translation></message>
     <message><source>SMART output exceeded the size limit.</source><translation>Wynik odczytu SMART przekroczył limit rozmiaru.</translation></message>
 </context>
+  <context>
+    <name>Storage::Provider</name>
+    <message>
+      <location filename="../src/services/StorageProvider.cpp" line="249" />
+      <source>Select to watch</source>
+      <translation>Wybierz do obserwacji</translation>
+    </message>
+    <message>
+      <location filename="../src/services/StorageProvider.cpp" line="249" />
+      <source>Unsupported</source>
+      <translation>Nieobsługiwany</translation>
+    </message>
+    <message>
+      <location filename="../src/services/StorageProvider.cpp" line="251" />
+      <source>Read-only</source>
+      <translation>Tylko do odczytu</translation>
+    </message>
+    <message>
+      <location filename="../src/services/StorageProvider.cpp" line="251" />
+      <source>Low space</source>
+      <translation>Mało miejsca</translation>
+    </message>
+    <message>
+      <location filename="../src/services/StorageProvider.cpp" line="251" />
+      <source>Low inodes</source>
+      <translation>Mało i-węzłów</translation>
+    </message>
+    <message>
+      <location filename="../src/services/StorageProvider.cpp" line="251" />
+      <source>Watching</source>
+      <translation>Obserwacja</translation>
+    </message>
+    <message>
+      <location filename="../src/services/StorageProvider.cpp" line="253" />
+      <source>Stale</source>
+      <translation>Nieaktualne</translation>
+    </message>
+    <message>
+      <location filename="../src/services/StorageProvider.cpp" line="255" />
+      <source>Timed out</source>
+      <translation>Upłynął limit czasu</translation>
+    </message>
+    <message>
+      <location filename="../src/services/StorageProvider.cpp" line="257" />
+      <source>Unavailable</source>
+      <translation>Niedostępne</translation>
+    </message>
+    <message>
+      <location filename="../src/services/StorageProvider.cpp" line="272" />
+      <source>Mount</source>
+      <translation>Punkt montowania</translation>
+    </message>
+    <message>
+      <location filename="../src/services/StorageProvider.cpp" line="272" />
+      <source>State</source>
+      <translation>Stan</translation>
+    </message>
+    <message>
+      <location filename="../src/services/StorageProvider.cpp" line="272" />
+      <source>Available</source>
+      <translation>Dostępne</translation>
+    </message>
+    <message>
+      <location filename="../src/services/StorageProvider.cpp" line="272" />
+      <source>Space left</source>
+      <translation>Dostępne miejsce</translation>
+    </message>
+    <message>
+      <location filename="../src/services/StorageProvider.cpp" line="272" />
+      <source>Inodes left</source>
+      <translation>Wolne i-węzły</translation>
+    </message>
+    <message>
+      <location filename="../src/services/StorageProvider.cpp" line="272" />
+      <source>Device</source>
+      <translation>Urządzenie</translation>
+    </message>
+    <message>
+      <location filename="../src/services/StorageProvider.cpp" line="272" />
+      <source>Type</source>
+      <translation>Typ</translation>
+    </message>
+    <message>
+      <location filename="../src/services/StorageProvider.cpp" line="273" />
+      <source>Capacity</source>
+      <translation>Pojemność</translation>
+    </message>
+    <message>
+      <location filename="../src/services/StorageProvider.cpp" line="273" />
+      <source>Free</source>
+      <translation>Wolne</translation>
+    </message>
+    <message>
+      <location filename="../src/services/StorageProvider.cpp" line="273" />
+      <source>Withheld</source>
+      <translation>Zarezerwowane</translation>
+    </message>
+    <message>
+      <location filename="../src/services/StorageProvider.cpp" line="273" />
+      <source>Aliases</source>
+      <translation>Aliasy</translation>
+    </message>
+    <message>
+      <location filename="../src/services/StorageProvider.cpp" line="273" />
+      <source>Last read</source>
+      <translation>Ostatni odczyt</translation>
+    </message>
+    <message>
+      <location filename="../src/services/StorageProvider.cpp" line="274" />
+      <source>Mount list unavailable</source>
+      <translation>Lista montowań niedostępna</translation>
+    </message>
+  </context>
+  <context>
+    <name>StorageIoPanel</name>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="42" />
+      <source>Metrics</source>
+      <translation>Wskaźniki</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="47" />
+      <source>System PSI shows the percentage of time spent waiting for I/O over the last 10 seconds. Some means at least one task stalled. Full means all non-idle tasks stalled together.</source>
+      <translation>Systemowy wskaźnik PSI pokazuje procent czasu oczekiwania na operacje wejścia i wyjścia w ostatnich 10 sekundach. „Część” oznacza, że czekało co najmniej jedno zadanie. „Wszystkie” oznacza, że czekały jednocześnie wszystkie aktywne zadania.</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="49" />
+      <source>Rows show completed reads and writes in bytes and operations per second. A partition, a mapped device and its backing disk may count the same work. Do not add rows together.</source>
+      <translation>Wiersze pokazują ukończone odczyty i zapisy w bajtach oraz w operacjach na sekundę. Partycja, urządzenie mapowane i dysk fizyczny mogą zliczać te same operacje. Nie sumuj wartości z różnych wierszy.</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="51" />
+      <source>Busy estimates the share of the interval with I/O in progress. Kernel timing can miss activity. Queue is weighted I/O time divided by elapsed time, an estimate of average outstanding requests.</source>
+      <translation>Zajętość to szacowany udział czasu, w którym trwały operacje wejścia i wyjścia. Pomiar jądra może pomijać część aktywności. Kolejka to ważony czas operacji podzielony przez czas pomiaru, czyli przybliżona średnia liczba niezakończonych żądań.</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="53" />
+      <source>A busy device alone does not establish a bottleneck or identify a process. The selected filesystem matches by major and minor device number only. A dash means no reliable measurement.</source>
+      <translation>Sama zajętość urządzenia nie wskazuje przyczyny spowolnienia ani konkretnego procesu. Wybrany system plików jest dopasowywany wyłącznie po numerach głównym i pobocznym urządzenia. Kreska oznacza brak wiarygodnego pomiaru.</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="56" />
+      <source>Reading I/O metrics</source>
+      <translation>Jak odczytywać wskaźniki I/O</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="65" />
+      <source>Block device activity</source>
+      <translation>Aktywność urządzeń blokowych</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="67" />
+      <source>Device</source>
+      <translation>Urządzenie</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="67" />
+      <source>Layer</source>
+      <translation>Warstwa</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="67" />
+      <source>Read</source>
+      <translation>Odczyt</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="67" />
+      <source>Write</source>
+      <translation>Zapis</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="67" />
+      <source>Busy</source>
+      <translation>Zajętość</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="67" />
+      <source>Queue</source>
+      <translation>Kolejka</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="67" />
+      <source>Read ops/s</source>
+      <translation>Odczyty/s</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="67" />
+      <source>Write ops/s</source>
+      <translation>Zapisy/s</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="88" />
+      <source>%1 %</source>
+      <translation>%1 %</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="88" />
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="151" />
+      <source>—</source>
+      <translation>—</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="91" />
+      <source>%1 MiB/s</source>
+      <translation>%1 MiB/s</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="93" />
+      <source>%1 KiB/s</source>
+      <translation>%1 KiB/s</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="94" />
+      <source>%1 B/s</source>
+      <translation>%1 B/s</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="96" />
+      <source>System PSI · 10 s    Some %1    Full %2</source>
+      <translation>PSI systemu · 10 s    Część %1    Wszystkie %2</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="130" />
+      <source>Disk</source>
+      <translation>Dysk</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="133" />
+      <source>Partition</source>
+      <translation>Partycja</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="136" />
+      <source>Mapped</source>
+      <translation>Mapowane</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="139" />
+      <source>zram</source>
+      <translation>zram</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="142" />
+      <source>Virtual</source>
+      <translation>Wirtualne</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="145" />
+      <source>Unknown</source>
+      <translation>Nieznane</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="166" />
+      <source>Sampling…</source>
+      <translation>Pomiar…</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="169" />
+      <source>Reset</source>
+      <translation>Wyzerowano</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="172" />
+      <source>Unavailable</source>
+      <translation>Niedostępne</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="187" />
+      <source>Block statistics unavailable</source>
+      <translation>Statystyki urządzeń blokowych niedostępne</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="189" />
+      <source>Partial data</source>
+      <translation>Dane częściowe</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="191" />
+      <source>Selected filesystem · %1 · %2</source>
+      <translation>Wybrany system plików · %1 · %2</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StorageIoPanel.cpp" line="193" />
+      <source>No device match for %1</source>
+      <translation>Brak urządzenia dla %1</translation>
+    </message>
+  </context>
+  <context>
+    <name>StoragePage</name>
+    <message>
+      <source>Change</source>
+      <translation>Zmiana</translation>
+    </message>
+    <message>
+      <source>Difference for the same folder in two complete scans of this path.</source>
+      <translation>Różnica dla tego samego katalogu w dwóch pełnych skanowaniach tej ścieżki.</translation>
+    </message>
+    <message>
+      <source> · If sustained, space may run out in under a minute.</source>
+      <translation> · Przy tym tempie miejsce może się skończyć za mniej niż minutę.</translation>
+    </message>
+    <message>
+      <source> · no deleted files confirmed</source>
+      <translation> · nie potwierdzono usuniętych plików</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="71" />
+      <source>Limits</source>
+      <translation>Limity</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="72" />
+      <source>Refresh</source>
+      <translation>Odśwież</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="79" />
+      <source>Filter mounts or devices</source>
+      <translation>Filtruj montowania lub urządzenia</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="81" />
+      <location filename="../src/widgets/StoragePage.cpp" line="284" />
+      <source>&amp;Watch</source>
+      <translation>&amp;Obserwuj</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="83" />
+      <location filename="../src/widgets/StoragePage.cpp" line="286" />
+      <source>&amp;Pin</source>
+      <translation>&amp;Przypnij</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="89" />
+      <source>Filesystems</source>
+      <translation>Systemy plików</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="103" />
+      <source>Capacity history</source>
+      <translation>Historia pojemności</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="103" />
+      <source>Sample</source>
+      <translation>Czas pomiaru</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="103" />
+      <source>Available</source>
+      <translation>Dostępne</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="103" />
+      <source>Capacity</source>
+      <translation>Pojemność</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="108" />
+      <source>Keep private history</source>
+      <translation>Zapisuj prywatną historię</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="110" />
+      <source>Clear history…</source>
+      <translation>Wyczyść historię…</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="115" />
+      <source>&amp;Growth</source>
+      <translation>P&amp;rzyrost</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="117" />
+      <source>Block &amp;I/O</source>
+      <translation>Blokowe &amp;I/O</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="124" />
+      <source>Relative folder, e.g. var/cache or . for mount root</source>
+      <translation>Ścieżka względna, np. var/cache lub . dla katalogu głównego</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="126" />
+      <source>&amp;Scan</source>
+      <translation>&amp;Skanuj</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="128" />
+      <source>&amp;Cancel</source>
+      <translation>&amp;Anuluj</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="133" />
+      <source>Include deleted open files on this mount (best effort)</source>
+      <translation>Uwzględnij dostępne otwarte pliki usunięte z tego systemu plików</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="138" />
+      <source>Allocated space</source>
+      <translation>Przydzielone miejsce</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="138" />
+      <source>Immediate folder</source>
+      <translation>Bezpośredni podkatalog</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="138" />
+      <source>Allocated</source>
+      <translation>Przydzielono</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="141" />
+      <source>In&amp;vestigate</source>
+      <translation>Z&amp;badaj</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="147" />
+      <source>What the measurements mean</source>
+      <translation>Jak odczytywać pomiary</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="148" />
+      <source>Watch samples one selected local filesystem every 5 seconds while visible. Available excludes space withheld from ordinary users. Low means 5% or less available space or free ext inodes on a writable mount. Aliases share a device. Unsupported mounts are never probed.
+
+Growth is the net drop in available space over up to 2 minutes. Estimates require consistent growth for at least 30 seconds. History is kept in memory unless enabled here. The private file holds up to 180 readings for each of 16 mounts, pruned after 24 hours on the next write. Turning it off leaves saved history intact.
+
+A scan ranks up to 20 folders by allocated blocks, counting hard links once. Shared blocks may be counted twice. Links and nested mounts are skipped. A single scan cannot identify the writer or prove growth. Deleted files are checked separately for accessible descriptors of your user across the mount.</source>
+      <translation>Opcja „Obserwuj” włącza pomiary wybranego lokalnego systemu plików co 5 sekund, gdy ten widok jest otwarty. Dostępne miejsce nie obejmuje przestrzeni zarezerwowanej dla użytkowników uprzywilejowanych. Ostrzeżenie pojawia się, gdy w systemie plików z prawem zapisu pozostaje najwyżej 5% dostępnego miejsca lub wolnych i-węzłów ext. Aliasy wskazują to samo urządzenie. Program nie sprawdza pojemności nieobsługiwanych montowań.
+
+Przyrost to spadek ilości dostępnego miejsca netto w okresie do 2 minut. Prognoza wymaga równomiernego przyrostu przez co najmniej 30 sekund. Domyślnie historia pozostaje tylko w pamięci. Po włączeniu zapisu prywatny plik przechowuje do 180 pomiarów dla każdego z 16 punktów montowania. Przy kolejnym zapisie pomiary starsze niż 24 godziny są usuwane. Wyłączenie zapisu nie usuwa historii.
+
+Skanowanie szereguje do 20 katalogów według liczby przydzielonych bloków. Pliki z wieloma dowiązaniami twardymi są liczone raz. Współdzielone bloki mogą być liczone podwójnie. Program pomija dowiązania symboliczne i zagnieżdżone montowania. Pojedynczy skan nie pozwala ustalić, kto zapisuje dane, ani potwierdzić przyrostu. Program osobno sprawdza usunięte pliki na podstawie dostępnych deskryptorów bieżącego użytkownika w całym systemie plików.</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="167" />
+      <location filename="../src/widgets/StoragePage.cpp" line="173" />
+      <source>Clear history</source>
+      <translation>Wyczyść historię</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="167" />
+      <source>Remove all saved and in-memory capacity history and stop watching?</source>
+      <translation>Usunąć całą historię pojemności z dysku i pamięci oraz zatrzymać obserwację?</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="173" />
+      <source>Could not confirm removal of saved history.</source>
+      <translation>Nie udało się potwierdzić usunięcia zapisanej historii.</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="284" />
+      <source>S&amp;top</source>
+      <translation>&amp;Zatrzymaj</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="286" />
+      <source>&amp;Unpin</source>
+      <translation>Od&amp;epnij</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="297" />
+      <source>Reading mount list…</source>
+      <translation>Wczytywanie listy montowań…</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="297" />
+      <source>Mount list unavailable · cached rows are stale</source>
+      <translation>Lista montowań niedostępna · poprzednie dane są nieaktualne</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="299" />
+      <source>Select a local mount to watch or investigate. Remote and automatic mounts are skipped.</source>
+      <translation>Wybierz lokalny punkt montowania do obserwacji lub analizy. Montowania zdalne i automatyczne są pomijane.</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="301" />
+      <source>No safe local probe for this mount.</source>
+      <translation>Nie można bezpiecznie zbadać tego punktu montowania.</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="303" />
+      <source>Watch stopped. Mount changed, inaccessible or timed out. Previous values are stale.</source>
+      <translation>Obserwacja zatrzymana. Zmieniło się montowanie, utracono dostęp lub upłynął limit czasu. Poprzednie dane są nieaktualne.</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="305" />
+      <source>%1 available · %2 free · %3 withheld</source>
+      <translation>Dostępne %1 · wolne %2 · zarezerwowane %3</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="307" />
+      <source> · %1 of %2 inodes free</source>
+      <translation> · wolne i-węzły %1 z %2</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="309" />
+      <source>Watch to sample every 5 s while visible. Other rows show last readings only.</source>
+      <translation>Wybierz „Obserwuj”, aby mierzyć co 5 s, gdy widok jest otwarty. Pozostałe wiersze pokazują ostatni odczyt.</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="322" />
+      <source>Watch a filesystem to measure how fast available space changes.</source>
+      <translation>Obserwuj system plików, aby mierzyć tempo zmian dostępnego miejsca.</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="324" />
+      <source>Private history unavailable. Check storage and permissions.</source>
+      <translation>Historia prywatna niedostępna. Sprawdź miejsce na dysku i uprawnienia.</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="326" />
+      <source>Samples are no longer comparable. Starting a new trend.</source>
+      <translation>Nie można już porównać pomiarów. Wyznaczanie trendu od nowa.</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="326" />
+      <source>Waiting for another sample…</source>
+      <translation>Oczekiwanie na kolejny pomiar…</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="328" />
+      <source>Net growth %1 in %2 s · %3/s</source>
+      <translation>Przyrost netto %1 w ciągu %2 s · %3/s</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="330" />
+      <source> · If sustained, space may run out in about %1 min.</source>
+      <translation> · Przy takim tempie miejsca może zabraknąć za ok. %1 min.</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="332" />
+      <source> · No reliable estimate</source>
+      <translation> · Brak wiarygodnej prognozy</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="341" />
+      <source>Scan mount root</source>
+      <translation>Skanuj katalog główny</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="341" />
+      <source>Scan from the root of this filesystem within the stated limits?</source>
+      <translation>Rozpocząć skanowanie od katalogu głównego tego systemu plików z uwzględnieniem podanych limitów?</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="352" />
+      <source>Read-only · 8 levels · 50,000 entries · 5 s. Use a relative directory without links or parent steps.</source>
+      <translation>Tylko odczyt · 8 poziomów · 50 000 wpisów · 5 s. Podaj ścieżkę względną bez dowiązań ani „..”.</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="356" />
+      <source>Scanning…</source>
+      <translation>Skanowanie…</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="359" />
+      <source>Complete</source>
+      <translation>Ukończono</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="360" />
+      <source>Partial</source>
+      <translation>Wynik częściowy</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="361" />
+      <source>Cancelled</source>
+      <translation>Anulowano</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="362" />
+      <source>Unavailable · check access, path and mount</source>
+      <translation>Brak dostępu · sprawdź uprawnienia, ścieżkę i montowanie</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="366" />
+      <source> · time limit</source>
+      <translation> · limit czasu</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="368" />
+      <source> · entry limit</source>
+      <translation> · limit wpisów</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="370" />
+      <source> · depth limit</source>
+      <translation> · limit głębokości</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="371" />
+      <source> · %1 entries · %2 errors · %3 skipped · direct files %4</source>
+      <translation> · wpisy %1 · błędy %2 · pominięte %3 · pliki bezpośrednio w katalogu %4</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="373" />
+      <source> · deleted open ≥ %1 (%2 files)</source>
+      <translation> · usunięte, nadal otwarte ≥ %1 (liczba plików %2)</translation>
+    </message>
+    <message>
+      <location filename="../src/widgets/StoragePage.cpp" line="375" />
+      <source> · incomplete access</source>
+      <translation> · ograniczony dostęp</translation>
+    </message>
+  </context>
 </TS>

@@ -10,7 +10,7 @@ A local C++20 / Qt 6 Widgets system center for Linux desktops, including KDE Pla
 | Services and tasks | System/user services, installed unloaded units, groups, timers, sockets, autostart and journal |
 | Containers | Compose project → service → container hierarchy, health, ports, visible-page CPU/memory, logs and inspect; read-only images/volumes |
 | Network and access | Interfaces, addresses, routes, DNS, transfer counters, all detected VPN/tunnels, read-only firewall zones and listening ports |
-| Data and disks | Disk/partition inventory, capacity, local/network/rclone mounts, manual SMART, history and opt-in scheduling |
+| Data and disks | Disk/partition inventory, capacity trends, storage pressure, block I/O, local/network/rclone mounts, manual SMART, history and opt-in scheduling |
 | Backups and synchronization | Backup job outcomes and schedules, existing-repository Kopia snapshots, Syncthing/rclone service and mount state |
 | Hardware and session | CPU/RAM/swap/GPU/VRAM, short metric history, sensor units, audio, Bluetooth, power, printing and USB |
 | Servers and sharing | Shared systemd/container status and user-configured panel links |
@@ -35,6 +35,25 @@ Installed tools, configured entries, running processes and successful operations
 Service/container start, stop and restart and mount unmount keep confirmation dialogs. Critical session services and core system mountpoints are read-only. There are no bulk removals, package updates, volume pruning, backup restores, firewall/VPN edits, hardware tuning, remote monitoring server or dashboard login system.
 
 Open specialist tools for configuration. Applications launch through their desktop entries using `gio`; the dashboard does not interpret desktop `Exec` commands. Local server/synchronization panel addresses are explicitly configured per selected item and must be HTTP(S) without credentials or query parameters.
+
+### Storage pressure and I/O
+
+Open **Data and disks → Storage pressure and I/O**. The explorer reads the mount list and block activity while visible. It does not visit mounted directories on discovery.
+
+1. Select a local mount such as `/` and choose **Watch**. Check **Available** for the space ordinary users can still use. **Free** includes blocks withheld from them. **Inodes left** can run out on ext filesystems even with bytes to spare. A current reading at or below 5% available bytes or inodes on a writable mount contributes one attention item under the usual notification settings.
+2. Check **Growth** during the remux or cache operation. Positive growth means less space available. The rate covers up to two minutes. An estimate appears only after at least five consistent samples over 30 seconds and only within a seven-day horizon. Cleanup, quotas, delayed allocation and other writers can change the result immediately.
+3. Open **Block I/O** for reads, writes, operations per second, busy time and queue depth. The matching device number is highlighted. Device layers can describe the same I/O, so avoid adding a partition, a mapper and a disk together. Compare activity with system PSI. **Some** means one or more tasks stalled on I/O. **Full** means all non-idle tasks stalled together. These percentages are kernel averages over roughly ten seconds. No single metric identifies the cause.
+4. To inspect space use, choose **Investigate**, enter a directory relative to that mount (for example `var/cache` on `/`) and press **Scan**. Entering `.` requires confirmation. The scan stops Watch and ranks up to 20 immediate folders by allocated blocks. It stops at eight levels, 50,000 entries or five seconds. **Cancel** retains the latest available partial result. No file contents are read and no cleanup is performed.
+
+Repeat a complete scan of the same directory to see **Change**. It compares folders that appear in both rankings with matching names and inode numbers. A dash means no comparison is available. Leaving the page drops the comparison.
+
+A scan is a point-in-time estimate. Files directly in the chosen folder appear separately. Sparse holes do not count, hard links count under the first name encountered and shared extents may count more than once. Permission errors, active writers and limits reduce coverage. The optional deleted-open check covers accessible descriptors of your user across the selected mount. Linux often restricts these checks. An empty result cannot rule out held space.
+
+**Watch** samples one mount every five seconds. Changing the selection, leaving the page, starting a scan or losing access stops the watch. Cached readings are marked stale. Pinning a row or finding it with Ctrl+K uses the existing snapshot. Pins refer to the current mount instance and do not start a watch. A remount or reboot can invalidate them.
+
+History defaults to memory. **Keep private history** enables an owner-only file in the application data directory. It stores timestamps, sizes and opaque identifiers for up to 16 mounts and 180 readings each. Records older than 24 hours are pruned on the next write. Reopen the same mount and choose **Watch** to resume after an app restart. Disabling persistence leaves saved data intact. Use **Clear history** to remove it explicitly.
+
+Capacity and scans require Linux `openat2` with cached resolution and `statx` mount IDs. Supported candidates are block-backed ext2/3/4, XFS, F2FS, kernel NTFS/NTFS3, VFAT and exFAT mounts. Network, rclone, FUSE (including ntfs-3g), autofs, ambiguous paths and unsupported filesystems remain unprobed. A cache miss, inaccessible ancestor, older kernel or restrictive sandbox can make a local mount unavailable. Kernel block devices may themselves have remote backing. Missing counters or PSI appear as a dash.
 
 ## Build
 
