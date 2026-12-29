@@ -4,6 +4,7 @@
 #include "core/ModuleSettings.h"
 #include "ui/ThemeManager.h"
 #include "widgets/LogViewerDialog.h"
+#include "widgets/StoragePage.h"
 
 #include <QAction>
 #include <QApplication>
@@ -117,6 +118,7 @@ void MainWindow::buildUi() {
     settingsScroll->setWidget(m_settings);
     m_pages = {{"overview", m_overview}, {"systemd", m_systemd}, {"docker", m_docker}, {"vpn", m_vpn},
                {"mounts", m_mounts},     {"sensors", m_sensors}, {"smart", m_disks},   {"settings", settingsScroll}};
+    m_pages["storage"] = new StoragePage(m_center, m_stack);
     QHash<QString, QTreeWidgetItem*> groups;
     for (const auto& module : centerModules()) {
         QTreeWidgetItem* entry = nullptr;
@@ -214,6 +216,11 @@ void MainWindow::navigate(const QString& module, const QString& id) {
     if (module == "systemd" && !id.isEmpty())
         m_systemd->selectRecord(id);
     m_stack->setCurrentWidget(m_pages[module]);
+    if (auto* storage = qobject_cast<StoragePage*>(m_pages[module])) {
+        if (!id.isEmpty())
+            storage->selectRecord(id);
+        return; // showEvent owns collection demand, including tray hide/restore.
+    }
     if (auto* page = qobject_cast<CenterPage*>(m_pages[module])) {
         page->render();
         if (!id.isEmpty())

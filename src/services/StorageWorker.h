@@ -12,5 +12,6 @@ struct Reply {
     ScanResult scan;
 };
 QByteArray request(Request kind, const QString& id, const QByteArray& relativePath, bool option);
+QByteArray encodeReply(const Reply& reply);
 Reply decodeReply(const QByteArray& frame);
 } // namespace Storage

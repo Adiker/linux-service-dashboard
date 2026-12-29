@@ -11,8 +11,7 @@ QByteArray request(Request kind, const QString& id, const QByteArray& relativePa
     return QByteArray::number(int(kind)) + '\n' + id.toLatin1() + '\n' + relativePath.toBase64() + '\n' + (option ? "1" : "0");
 }
 
-namespace {
-void send(const Reply& r) {
+QByteArray encodeReply(const Reply& r) {
     QByteArray bytes;
     QDataStream out(&bytes, QIODevice::WriteOnly);
     const auto& c = r.capacity;
@@ -26,9 +25,14 @@ void send(const Reply& r) {
         << s.entryLimited << s.timedOut << s.deletedChecked << s.deletedPartial << quint32(s.rows.size());
     for (const auto& row : s.rows)
         out << row.name << row.bytes;
+    return bytes.toBase64() + '\n';
+}
+
+namespace {
+void send(const Reply& r) {
     QFile output;
     if (output.open(STDOUT_FILENO, QIODevice::WriteOnly | QIODevice::Unbuffered))
-        output.write(bytes.toBase64() + '\n');
+        output.write(encodeReply(r));
 }
 } // namespace
 
