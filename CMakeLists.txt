@@ -62,6 +62,8 @@ add_library(dashboard-core OBJECT
     src/services/StorageIo.cpp
     src/services/StorageMounts.cpp
     src/services/StorageWorker.cpp
+    src/services/StorageProvider.cpp
+    src/widgets/StorageIoPanel.cpp
     src/services/StorageScan.cpp
     src/services/SystemInventory.cpp
     src/services/ToolLauncher.cpp

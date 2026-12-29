@@ -5,6 +5,7 @@
 #include "../services/NetworkProvider.h"
 #include "../services/SensorProvider.h"
 #include "../services/SmartProvider.h"
+#include "../services/StorageProvider.h"
 #include "../services/SystemdServiceProvider.h"
 #include "CenterTypes.h"
 #include "EventStore.h"
@@ -23,6 +24,7 @@ class SystemCenter : public QObject {
     NetworkProvider network;
     SensorProvider sensors;
     SmartProvider smart;
+    Storage::Provider storage;
     SystemdServiceProvider systemd;
     CenterSnapshot snapshot(const QString& id) const;
     void publish(const QString& id, const QStringList& headers, const QVector<CenterRecord>& rows, const QString& error = {});

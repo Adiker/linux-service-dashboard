@@ -104,6 +104,7 @@ struct Walker {
     std::function<void(const ScanResult&)> progress;
     ScanResult result{};
     QElapsedTimer timer{};
+    ScanRow active{};
     int nextReport = 250;
     bool stopped = false;
     quint64 mountId = 0;
@@ -121,14 +122,18 @@ struct Walker {
             return stopped = true;
         }
         if (progress && timer.elapsed() >= nextReport) {
-            progress(result);
+            // Keep the active subtree visible even if a single child consumes
+            // the entire time budget and the watchdog ends the worker.
+            auto partial = result;
+            if (!active.name.isEmpty())
+                rank(partial.rows, active);
+            progress(partial);
             nextReport = int(timer.elapsed()) + 250;
         }
         return false;
     }
 
-    void rank(ScanRow row) {
-        auto& rows = result.rows;
+    void rank(QVector<ScanRow>& rows, ScanRow row) const {
         auto at = std::lower_bound(rows.begin(), rows.end(), row,
                                    [](const auto& a, const auto& b) { return a.bytes == b.bytes ? a.name < b.name : a.bytes > b.bytes; });
         if (at != rows.end() || rows.size() < limits.top)
@@ -170,8 +175,9 @@ struct Walker {
             }
             seen.insert(info.stx_ino);
             const bool child = level == 0 && S_ISDIR(info.stx_mode);
-            quint64 childBytes = 0;
-            auto& destination = child ? childBytes : total;
+            if (child)
+                active = {entry->d_name, 0};
+            auto& destination = child ? active.bytes : total;
             if (!addBlocks(destination, info.stx_blocks))
                 ++result.errors;
             if (S_ISDIR(info.stx_mode)) {
@@ -184,7 +190,7 @@ struct Walker {
                 }
             }
             if (child)
-                rank({entry->d_name, childBytes});
+                rank(result.rows, std::exchange(active, ScanRow{}));
         }
     }
 

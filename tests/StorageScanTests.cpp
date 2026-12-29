@@ -137,6 +137,32 @@ class StorageScanTests : public QObject {
         QVERIFY(timeout.state != ScanState::Complete);
     }
 
+    void progressWhileInsideOneChild() {
+        Tree tree;
+        QVERIFY(mkdirat(tree.fd, "cache", 0700) == 0);
+        for (int i = 0; i < 32; ++i)
+            QVERIFY(tree.write("cache/" + QString::number(i), 4096));
+
+        int checks = 0;
+        ScanResult preview;
+        const auto result = scan(
+            tree.fd, ".", {},
+            [&] {
+                // Simulate a slow directory, then cancel on the first useful preview.
+                if (++checks == 12)
+                    QThread::msleep(260);
+                return !preview.rows.isEmpty();
+            },
+            [&](const ScanResult& partial) { preview = partial; });
+        QCOMPARE(preview.state, ScanState::Partial);
+        QCOMPARE(preview.rows.size(), 1);
+        QCOMPARE(preview.rows.first().name, QByteArray("cache"));
+        QVERIFY(preview.entries < 33);
+        QCOMPARE(result.state, ScanState::Cancelled);
+        QCOMPARE(result.rows.size(), 1);
+        QVERIFY(result.rows.first().bytes >= preview.rows.first().bytes);
+    }
+
     void deletedOpenSameProcessOnly() {
         Tree tree;
         const auto baseline = scan(tree.fd, ".", {.deleted = true, .deletedSelfOnly = true});

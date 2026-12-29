@@ -27,7 +27,7 @@ void send(const Reply& r) {
     for (const auto& row : s.rows)
         out << row.name << row.bytes;
     QFile output;
-    if (output.open(stdout, QIODevice::WriteOnly))
+    if (output.open(STDOUT_FILENO, QIODevice::WriteOnly | QIODevice::Unbuffered))
         output.write(bytes.toBase64() + '\n');
 }
 } // namespace
@@ -91,11 +91,12 @@ int runWorker() {
         } else if (args[0] == QByteArray::number(int(Request::Scan))) {
             ScanLimits limits;
             limits.deleted = option;
-            reply.scan = scan(fd, QByteArray::fromBase64(args[2]), limits, {}, [](const ScanResult& partial) {
-                Reply progress;
-                progress.scan = partial;
-                send(progress);
-            });
+            reply.scan = scan(fd, QByteArray::fromBase64(args[2], QByteArray::AbortOnBase64DecodingErrors), limits, {},
+                              [](const ScanResult& partial) {
+                                  Reply progress;
+                                  progress.scan = partial;
+                                  send(progress);
+                              });
             reply.ok = true;
         }
         close(fd);
