@@ -58,6 +58,9 @@ endif()
 
 add_library(dashboard-core OBJECT
     resources/resources.qrc
+    src/core/CapacityHistory.cpp
+    src/services/StorageIo.cpp
+    src/services/StorageScan.cpp
     src/services/SystemInventory.cpp
     src/services/ToolLauncher.cpp
     src/services/InventoryProvider.cpp
@@ -163,6 +166,14 @@ qt_add_translations(linux-service-dashboard TS_FILES translations/dashboard_pl.t
 target_include_directories(linux-service-dashboard PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/generated)
 target_link_libraries(linux-service-dashboard PRIVATE Qt6::Widgets Qt6::DBus Qt6::Concurrent)
 target_compile_definitions(linux-service-dashboard PRIVATE SMART_HELPER_RELATIVE_PATH="${SMART_HELPER_RELATIVE_PATH}")
+
+foreach(component CapacityHistory StorageIo StorageScan)
+    qt_add_executable(${component}Tests tests/${component}Tests.cpp)
+    target_include_directories(${component}Tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(${component}Tests PRIVATE dashboard-core Qt6::Test)
+    add_test(NAME ${component}Tests COMMAND ${component}Tests)
+    set_tests_properties(${component}Tests PROPERTIES TIMEOUT 30)
+endforeach()
 
 qt_add_executable(provider-parser-tests
     tests/test_provider_parsers.cpp
