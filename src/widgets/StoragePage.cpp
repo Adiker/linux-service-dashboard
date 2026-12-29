@@ -146,8 +146,10 @@ StoragePage::StoragePage(SystemCenter* center, QWidget* parent) : QWidget(parent
     m_scanStatus = label();
     m_scanStatus->setObjectName("storageScanStatus");
     box->addWidget(m_scanStatus);
-    m_results = table("storageChildren", tr("Allocated space"), {tr("Immediate folder"), tr("Allocated")});
-    m_results->setColumnWidth(0, 270);
+    m_results = table("storageChildren", tr("Allocated space"), {tr("Immediate folder"), tr("Allocated"), tr("Change")});
+    m_results->setColumnWidth(0, 210);
+    m_results->setColumnWidth(1, 135);
+    m_results->headerItem()->setToolTip(2, tr("Difference for the same folder in two complete scans of this path."));
     box->addWidget(m_results, 1);
     m_tabs->addTab(inspect, tr("In&vestigate"));
     layout->addWidget(m_tabs, 3);
@@ -455,6 +457,10 @@ void StoragePage::showScan() {
             state += tr(" · incomplete access");
     }
     m_scanStatus->setText(state + " · " + p.scanPath().left(160));
-    for (const auto& row : r.rows)
-        new QTreeWidgetItem(m_results, {QString::fromUtf8(row.name), bytes(row.bytes)});
+    for (const auto& row : r.rows) {
+        QString delta = "—";
+        if (row.change)
+            delta = (*row.change > 0 ? "+" : "") + bytes(*row.change);
+        new QTreeWidgetItem(m_results, {QString::fromUtf8(row.name), bytes(row.bytes), delta});
+    }
 }

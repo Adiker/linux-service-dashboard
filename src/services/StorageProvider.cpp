@@ -54,6 +54,7 @@ Provider::Provider(QObject* parent, Discover discover, QString executable)
                 cancel();
             m_scanId.clear();
             m_result = {};
+            m_baseline = {};
         }
         if (!m_watch.isEmpty() && !busy())
             start(Request::Measure, m_watch, QSettings().value("storage/keepHistory", false).toBool());
@@ -104,6 +105,7 @@ void Provider::setActive(bool visible) {
         m_scanId.clear();
         m_path.clear();
         m_result = {};
+        m_baseline = {};
         m_trend = {};
         m_previous = {};
         m_io = {};
@@ -151,6 +153,7 @@ void Provider::investigate(const QString& id, const QByteArray& relative, bool d
     // Exclusive worker. Never resume an automatic probe after a blocked scan.
     if (!m_watch.isEmpty())
         watch({});
+    m_baseline = id == m_scanId && relative == m_path ? m_result : ScanResult{};
     m_result = {};
     m_scanId = id;
     m_path = relative;
@@ -250,6 +253,10 @@ void Provider::finish(bool success) {
         } else if (m_request == Request::Scan) {
             if (!success)
                 m_result = {};
+            else if (m_reply.mountGeneration == m_scanGeneration)
+                compareScans(m_baseline, m_result);
+            m_scanGeneration = m_reply.mountGeneration;
+            m_baseline = {};
         } else if (m_jobId == m_watch && mount(m_watch).local) {
             auto& reading = m_readings[m_watch];
             if (success) {

@@ -2503,6 +2503,14 @@ Lokalne centrum systemu, zbudowane z Qt %2.</translation>
   <context>
     <name>StoragePage</name>
     <message>
+      <source>Change</source>
+      <translation>Zmiana</translation>
+    </message>
+    <message>
+      <source>Difference for the same folder in two complete scans of this path.</source>
+      <translation>Różnica dla tego samego katalogu w dwóch pełnych skanowaniach tej ścieżki.</translation>
+    </message>
+    <message>
       <source> · If sustained, space may run out in under a minute.</source>
       <translation> · Przy tym tempie miejsce może się skończyć za mniej niż minutę.</translation>
     </message>

@@ -71,7 +71,8 @@ class Provider : public QObject {
     QHash<QString, Reading> m_readings;
     CapacityHistory m_history;
     CapacityTrend m_trend;
-    ScanResult m_result;
+    ScanResult m_result, m_baseline;
+    quint64 m_scanGeneration = 0;
     QByteArray m_path, m_buffer;
     QProcess* m_worker = nullptr;
     Request m_request = Request::Measure;

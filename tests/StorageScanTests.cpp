@@ -75,6 +75,30 @@ class StorageScanTests : public QObject {
         QCOMPARE(scan(tree.fd, "other").directBytes, tree.allocated("other/scratch"));
     }
 
+    void repeatScanNeedsMatchingDirectoriesAndCompleteEvidence() {
+        Tree tree;
+        QVERIFY(mkdirat(tree.fd, "child", 0700) == 0);
+        const auto first = scan(tree.fd, ".");
+        QVERIFY(tree.write("child/chunk", 262144));
+        auto second = scan(tree.fd, ".");
+        compareScans(first, second);
+        QVERIFY(second.rows[0].change);
+        QCOMPARE(*second.rows[0].change, qint64(second.rows[0].bytes) - qint64(first.rows[0].bytes));
+        QVERIFY(*second.rows[0].change > 0);
+        auto previous = first;
+        ++previous.rows[0].inode;
+        compareScans(previous, second);
+        QVERIFY(!second.rows[0].change);
+        previous = first;
+        previous.state = ScanState::Partial;
+        compareScans(previous, second);
+        QVERIFY(!second.rows[0].change);
+        previous = first;
+        ++previous.rootInode;
+        compareScans(previous, second);
+        QVERIFY(!second.rows[0].change);
+    }
+
     void neverEscapeOrImplicitlyScanRoot() {
         Tree tree;
         QVERIFY(QDir(tree.tmp.path()).mkpath("ok/nested"));

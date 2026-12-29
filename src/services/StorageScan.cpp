@@ -176,7 +176,7 @@ struct Walker {
             seen.insert(info.stx_ino);
             const bool child = level == 0 && S_ISDIR(info.stx_mode);
             if (child)
-                active = {entry->d_name, 0};
+                active = {entry->d_name, 0, info.stx_ino, std::nullopt};
             auto& destination = child ? active.bytes : total;
             if (!addBlocks(destination, info.stx_blocks))
                 ++result.errors;
@@ -274,6 +274,21 @@ struct Walker {
 };
 } // namespace
 
+void compareScans(const ScanResult& before, ScanResult& current) {
+    for (auto& row : current.rows) {
+        row.change.reset();
+        if (before.state != ScanState::Complete || current.state != ScanState::Complete || !before.rootInode ||
+            before.rootInode != current.rootInode || !row.inode || row.bytes > INT64_MAX)
+            continue;
+        for (const auto& old : before.rows) {
+            if (old.inode == row.inode && old.name == row.name && old.bytes <= INT64_MAX) {
+                row.change = qint64(row.bytes) - qint64(old.bytes);
+                break;
+            }
+        }
+    }
+}
+
 ScanResult scan(int mountFd, const QByteArray& relativePath, ScanLimits limits, std::function<bool()> cancelled,
                 std::function<void(const ScanResult&)> progress) {
     limits.depth = std::clamp(limits.depth, 1, 16);
@@ -288,8 +303,9 @@ ScanResult scan(int mountFd, const QByteArray& relativePath, ScanLimits limits, 
         return result;
     walker.mountId = info.stx_mnt_id;
     auto root = openSelection(mountFd, relativePath, walker.mountId);
-    if (!root)
+    if (!root || !metadata(dirfd(root.get()), info) || info.stx_mnt_id != walker.mountId)
         return result;
+    result.rootInode = info.stx_ino;
     result.state = ScanState::Partial;
     walker.visit(root.get(), 0, result.directBytes);
     if (limits.deleted) {

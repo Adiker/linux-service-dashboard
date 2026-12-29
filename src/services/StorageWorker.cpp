@@ -32,10 +32,10 @@ QByteArray encodeReply(const Reply& r) {
     out << t.state << t.growthBytes << t.seconds << t.bytesPerSecond << t.secondsToFull << t.storageError << quint32(t.points.size());
     for (const auto& p : t.points)
         out << p.wallMs << p.monotonicMs << p.total << p.available;
-    out << s.state << s.directBytes << s.deletedBytes << s.entries << s.errors << s.skipped << s.deletedFiles << s.depthLimited
-        << s.entryLimited << s.timedOut << s.deletedChecked << s.deletedPartial << quint32(s.rows.size());
+    out << s.state << s.rootInode << s.directBytes << s.deletedBytes << s.entries << s.errors << s.skipped << s.deletedFiles
+        << s.depthLimited << s.entryLimited << s.timedOut << s.deletedChecked << s.deletedPartial << quint32(s.rows.size());
     for (const auto& row : s.rows)
-        out << row.name << row.bytes;
+        out << row.name << row.bytes << row.inode;
     return bytes.toBase64() + '\n';
 }
 
@@ -63,13 +63,13 @@ Reply decodeReply(const QByteArray& frame) {
     t.points.resize(count);
     for (auto& p : t.points)
         in >> p.wallMs >> p.monotonicMs >> p.total >> p.available;
-    in >> s.state >> s.directBytes >> s.deletedBytes >> s.entries >> s.errors >> s.skipped >> s.deletedFiles >> s.depthLimited >>
-        s.entryLimited >> s.timedOut >> s.deletedChecked >> s.deletedPartial >> count;
+    in >> s.state >> s.rootInode >> s.directBytes >> s.deletedBytes >> s.entries >> s.errors >> s.skipped >> s.deletedFiles >>
+        s.depthLimited >> s.entryLimited >> s.timedOut >> s.deletedChecked >> s.deletedPartial >> count;
     if (count > 20)
         return {};
     s.rows.resize(count);
     for (auto& row : s.rows)
-        in >> row.name >> row.bytes;
+        in >> row.name >> row.bytes >> row.inode;
     return in.status() == QDataStream::Ok && in.atEnd() ? r : Reply{};
 }
 
