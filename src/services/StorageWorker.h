@@ -1,0 +1,16 @@
+#pragma once
+#include "../core/CapacityHistory.h"
+#include "StorageMounts.h"
+#include "StorageScan.h"
+
+namespace Storage {
+enum class Request { Measure, Scan, Clear };
+struct Reply {
+    bool ok = false;
+    Capacity capacity;
+    CapacityTrend trend;
+    ScanResult scan;
+};
+QByteArray request(Request kind, const QString& id, const QByteArray& relativePath, bool option);
+Reply decodeReply(const QByteArray& frame);
+} // namespace Storage
