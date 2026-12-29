@@ -160,7 +160,9 @@ void Provider::investigate(const QString& id, const QByteArray& relative, bool d
 void Provider::clearHistory() {
     if (active() && !busy()) {
         watch({});
+        m_readings.clear();
         m_history = CapacityHistory();
+        publish();
         start(Request::Clear, {}, false);
     }
 }

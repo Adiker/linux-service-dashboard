@@ -9,6 +9,7 @@
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QScrollBar>
 #include <QSettings>
 #include <QTabWidget>
 #include <QTreeWidget>
@@ -48,7 +49,7 @@ QTreeWidget* table(const QString& name, const QString& accessible, const QString
     out->setAlternatingRowColors(true);
     out->setUniformRowHeights(true);
     out->setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
-    out->setMinimumHeight(72);
+    out->setMinimumHeight(58);
     if (!headers.isEmpty())
         out->setHeaderLabels(headers);
     return out;
@@ -63,6 +64,8 @@ StoragePage::StoragePage(SystemCenter* center, QWidget* parent) : QWidget(parent
     using namespace Storage;
     setProperty("centerModule", "storage");
     auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(8, 6, 8, 6);
+    layout->setSpacing(4);
     auto* header = new QHBoxLayout;
     auto* title = label();
     title->setObjectName("pageTitle");
@@ -87,6 +90,7 @@ StoragePage::StoragePage(SystemCenter* center, QWidget* parent) : QWidget(parent
     actions->addWidget(m_pin);
     layout->addLayout(actions);
     m_mounts = table("storageMounts", tr("Filesystems"), {});
+    m_mounts->setMinimumHeight(110);
     m_mounts->header()->setSortIndicator(0, Qt::AscendingOrder);
     m_mounts->setSortingEnabled(true);
     layout->addWidget(m_mounts, 2);
@@ -95,8 +99,13 @@ StoragePage::StoragePage(SystemCenter* center, QWidget* parent) : QWidget(parent
 
     m_tabs = new QTabWidget;
     m_tabs->setObjectName("storageTabs");
+    // Give the mount list room even when another tab has a large size hint.
+    m_tabs->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Ignored);
+    m_tabs->setMinimumHeight(216);
     auto* growth = new QWidget;
     auto* box = new QVBoxLayout(growth);
+    box->setContentsMargins(6, 4, 6, 4);
+    box->setSpacing(4);
     m_summary = label();
     m_summary->setObjectName("storageTrend");
     box->addWidget(m_summary);
@@ -117,6 +126,8 @@ StoragePage::StoragePage(SystemCenter* center, QWidget* parent) : QWidget(parent
     m_tabs->addTab(m_io, tr("Block &I/O"));
     auto* inspect = new QWidget;
     box = new QVBoxLayout(inspect);
+    box->setContentsMargins(6, 4, 6, 4);
+    box->setSpacing(4);
     auto* pathRow = new QHBoxLayout;
     m_path = new QLineEdit;
     m_path->setObjectName("storagePath");
@@ -214,7 +225,12 @@ void StoragePage::render() {
     {
         const QSignalBlocker block(m_mounts);
         m_mounts->setSortingEnabled(false);
-        m_mounts->clear();
+        QHash<QString, QTreeWidgetItem*> previous;
+        for (int i = 0; i < m_mounts->topLevelItemCount(); ++i) {
+            auto* row = m_mounts->topLevelItem(i);
+            previous.insert(row->data(0, Qt::UserRole).toString(), row);
+        }
+        QTreeWidgetItem* selected = nullptr;
         if (!data.headers.isEmpty()) {
             bool first = m_mounts->columnCount() == 1;
             m_mounts->setHeaderLabels(data.headers);
@@ -223,12 +239,18 @@ void StoragePage::render() {
                     m_mounts->setColumnWidth(c, qMax(c == 0 ? 160 : 122, fontMetrics().horizontalAdvance(data.headers[c]) + 36));
         }
         for (const auto& r : data.rows) {
-            auto* item = new MountItem;
+            auto* item = previous.take(r.id);
+            if (!item) {
+                item = new MountItem;
+                item->setData(0, Qt::UserRole, r.id);
+                m_mounts->addTopLevelItem(item);
+            }
             for (int c = 0; c < r.cells.size(); ++c)
                 item->setText(c, r.cells[c]);
-            item->setData(0, Qt::UserRole, r.id);
             item->setToolTip(0, r.cells.first().toHtmlEscaped());
             const auto v = m_center->storage.reading(r.id).capacity;
+            for (int column : {2, 3, 4, 7, 8, 9})
+                item->setData(column, Numeric, QVariant());
             if (v.total) {
                 item->setData(2, Numeric, v.available);
                 item->setData(3, Numeric, double(v.available) / v.total);
@@ -240,19 +262,24 @@ void StoragePage::render() {
             }
             item->setData(10, Numeric, r.cells.value(10).toInt());
             item->setData(11, Numeric, m_center->storage.reading(r.id).measured.toMSecsSinceEpoch());
-            m_mounts->addTopLevelItem(item);
-            if (r.id == wanted) {
-                m_mounts->setCurrentItem(item);
-                m_pending.clear();
-            }
+            if (r.id == wanted)
+                selected = item;
         }
+        qDeleteAll(previous);
         m_mounts->setSortingEnabled(true);
+        m_mounts->setCurrentItem(selected);
+        if (selected) {
+            if (!m_pending.isEmpty())
+                m_mounts->scrollToItem(selected);
+            m_pending.clear();
+        }
     }
     filter();
     details();
 }
 
 void StoragePage::filter() {
+    QSignalBlocker block(m_mounts);
     const auto query = m_filter->text().trimmed();
     for (int i = 0; i < m_mounts->topLevelItemCount(); ++i) {
         auto* item = m_mounts->topLevelItem(i);
@@ -261,6 +288,9 @@ void StoragePage::filter() {
             show |= item->text(c).contains(query, Qt::CaseInsensitive);
         item->setHidden(!show);
     }
+    if (m_mounts->currentItem() && m_mounts->currentItem()->isHidden())
+        m_mounts->setCurrentItem(nullptr);
+    block.unblock();
     selectionChanged();
 }
 
@@ -315,6 +345,13 @@ void StoragePage::details() {
             status += tr(" · %1 of %2 inodes free").arg(locale().toString(c.availableInodes), locale().toString(c.inodes));
     } else
         status = tr("Watch to sample every 5 s while visible. Other rows show last readings only.");
+    if (!m.id.isEmpty()) {
+        const auto target = fontMetrics().elidedText(QString::fromUtf8(m.target).simplified(), Qt::ElideMiddle, qMax(120, width() / 3));
+        if (m_tabs->currentIndex() == 2 && m.local)
+            status = target + " · " + QString::fromLatin1(m.type) + " · " + QString::fromLatin1(m.device);
+        else
+            status.prepend(target + " · ");
+    }
     m_status->setText(status);
     if (m_tabs->currentIndex() == 0)
         showTrend();
@@ -345,10 +382,22 @@ void StoragePage::showTrend() {
             summary += tr(" · No reliable estimate");
     }
     m_summary->setText(summary);
+    // Keep keyboard selection and the user's place when the newest reading arrives.
+    const auto previous = m_points->verticalScrollBar()->value();
+    const auto first = m_points->topLevelItem(0);
+    if (first && !t.points.isEmpty() && first->data(0, Qt::UserRole).toLongLong() == t.points.last().wallMs)
+        return;
+    const auto selected = m_points->currentItem() ? m_points->currentItem()->data(0, Qt::UserRole) : QVariant();
     m_points->clear();
-    for (auto it = t.points.crbegin(); it != t.points.crend(); ++it)
-        new QTreeWidgetItem(
+    for (auto it = t.points.crbegin(); it != t.points.crend(); ++it) {
+        auto* row = new QTreeWidgetItem(
             m_points, {QDateTime::fromMSecsSinceEpoch(it->wallMs).toString("yyyy-MM-dd HH:mm:ss"), bytes(it->available), bytes(it->total)});
+        row->setData(0, Qt::UserRole, it->wallMs);
+        if (it->wallMs == selected.toLongLong())
+            m_points->setCurrentItem(row);
+    }
+    if (previous > 0)
+        m_points->verticalScrollBar()->setValue(previous + 1);
 }
 
 void StoragePage::startScan() {

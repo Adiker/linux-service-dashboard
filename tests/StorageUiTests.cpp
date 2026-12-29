@@ -116,6 +116,7 @@ class StorageUiTests : public QObject {
         QTest::keyClick(watch, Qt::Key_Space);
         QTRY_COMPARE(center.storage.reading(media).state, ReadingState::Current);
         QCOMPARE(rows->currentItem()->data(0, Qt::UserRole).toString(), media);
+        QTRY_VERIFY(rows->visualItemRect(rows->currentItem()).intersects(rows->viewport()->rect()));
         QCOMPARE(center.attentionCount(), 1);
         QVERIFY(!center.diagnosticReport().toJson().contains("scratch-media"));
         QFile log(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) + "/events.json");
