@@ -15,7 +15,8 @@
 #include <QSysInfo>
 #include <QUrl>
 
-SystemCenter::SystemCenter(QObject* parent) : QObject(parent) {
+SystemCenter::SystemCenter(QObject* parent, Storage::Provider::Discover discover, QString storageExecutable)
+    : QObject(parent), storage(nullptr, std::move(discover), std::move(storageExecutable)) {
     connect(&storage, &Storage::Provider::snapshotReady, this, [this](const auto& headers, const auto& rows, const QString& error) {
         if (!error.isEmpty()) {
             // Retain last successful data but never carry a fresh low-space alert across a failed inventory.

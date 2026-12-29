@@ -17,7 +17,7 @@
 class SystemCenter : public QObject {
     Q_OBJECT
   public:
-    explicit SystemCenter(QObject* parent = nullptr);
+    explicit SystemCenter(QObject* parent = nullptr, Storage::Provider::Discover discover = {}, QString storageExecutable = {});
     InventoryProvider inventory;
     DockerProvider docker;
     MountProvider mounts;

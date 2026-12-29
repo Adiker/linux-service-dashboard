@@ -180,6 +180,15 @@ foreach(component CapacityHistory StorageIo StorageScan StorageMounts StoragePro
     set_tests_properties(${component}Tests PROPERTIES TIMEOUT 30)
 endforeach()
 
+qt_add_executable(StorageUiTests tests/StorageUiTests.cpp)
+target_include_directories(StorageUiTests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(StorageUiTests PRIVATE dashboard-core Qt6::Test)
+target_compile_definitions(StorageUiTests PRIVATE LSD_TEST_QM_PATH="${CMAKE_CURRENT_BINARY_DIR}/dashboard_pl.qm"
+    LSD_APP_PATH="$<TARGET_FILE:linux-service-dashboard>")
+add_dependencies(StorageUiTests linux-service-dashboard)
+add_test(NAME StorageUiTests COMMAND StorageUiTests)
+set_tests_properties(StorageUiTests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 60)
+
 qt_add_executable(provider-parser-tests
     tests/test_provider_parsers.cpp
     src/parsers/ProviderParsers.cpp
