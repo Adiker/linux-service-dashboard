@@ -65,7 +65,7 @@ Directory openSelection(int mountFd, const QByteArray& path, quint64 mountId) {
         if (name.isEmpty() || name == "." || name == "..")
             return {};
         Fd next(beneath(current.value < 0 ? mountFd : current.value, name.constData(), O_PATH | O_DIRECTORY));
-        struct statx info{};
+        struct statx info {};
         if (next.value < 0 || !metadata(next.value, info) || info.stx_mnt_id != mountId)
             return {};
         std::swap(current.value, next.value);
@@ -164,7 +164,7 @@ struct Walker {
                 ++result.skipped;
                 continue;
             }
-            struct statx info{};
+            struct statx info {};
             if (pin.value < 0 || !metadata(pin.value, info) || info.stx_mnt_id != mountId) {
                 ++result.errors;
                 continue;
@@ -196,7 +196,7 @@ struct Walker {
 
     void deleted() {
         Fd proc(open("/proc", O_PATH | O_CLOEXEC | O_DIRECTORY | O_NOFOLLOW));
-        struct statfs fs{};
+        struct statfs fs {};
         if (proc.value < 0 || fstatfs(proc.value, &fs) != 0 || fs.f_type != PROC_SUPER_MAGIC)
             return;
         const auto self = QByteArray::number(getpid());
@@ -234,7 +234,7 @@ struct Walker {
             if (limits.deletedSelfOnly && pid != self)
                 continue;
             Fd process(beneath(proc.value, pid.constData(), O_PATH | O_DIRECTORY));
-            struct stat owner{};
+            struct stat owner {};
             if (process.value < 0 || fstat(process.value, &owner) != 0 || owner.st_uid != geteuid())
                 continue;
             auto descriptors = directory(process.value, "fdinfo");
@@ -255,7 +255,7 @@ struct Walker {
                 // pidfd_getfd is permission checked. Never bypass ptrace policy.
                 Fd copy(pid == self ? -1 : int(syscall(SYS_pidfd_getfd, pidfd.value, number.toInt(), 0)));
                 const int fd = pid == self ? number.toInt() : copy.value;
-                struct statx info{};
+                struct statx info {};
                 if (fd < 0 || descriptorMount(dirfd(ownInfo.get()), QByteArray::number(fd)) != mountId || !metadata(fd, info) ||
                     info.stx_mnt_id != mountId) {
                     result.deletedPartial = true;
@@ -298,7 +298,7 @@ ScanResult scan(int mountFd, const QByteArray& relativePath, ScanLimits limits, 
     Walker walker{limits, std::move(cancelled), std::move(progress)};
     walker.timer.start();
     auto& result = walker.result;
-    struct statx info{};
+    struct statx info {};
     if (mountFd < 0 || walker.stop() || !metadata(mountFd, info) || !S_ISDIR(info.stx_mode))
         return result;
     walker.mountId = info.stx_mnt_id;

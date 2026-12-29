@@ -96,10 +96,11 @@ int runWorker() {
         const int fd = openMount(m);
         if (fd < 0)
             return 1;
-        // Extended mount IDs cannot be recycled within a boot. Fall back to the
-        // boot-scoped mountinfo identity on kernels which only expose the old ID.
+
+            // Extended mount IDs cannot be recycled within a boot. Fall back to the
+            // boot-scoped mountinfo identity on kernels which only expose the old ID.
 #ifdef STATX_MNT_ID_UNIQUE
-        struct statx identity{};
+        struct statx identity {};
         if (statx(fd, "", AT_EMPTY_PATH | AT_NO_AUTOMOUNT | AT_STATX_DONT_SYNC, STATX_MNT_ID_UNIQUE, &identity) == 0 &&
             (identity.stx_mask & STATX_MNT_ID_UNIQUE))
             reply.mountGeneration = identity.stx_mnt_id;

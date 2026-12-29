@@ -118,7 +118,7 @@ class DirectoryLock {
     }
     bool doesNotExist() const { return missing; }
     bool acquire() const {
-        struct stat info{};
+        struct stat info {};
         return fd >= 0 && ::fstat(fd, &info) == 0 && info.st_uid == ::geteuid() && !(info.st_mode & 0022) &&
                ::flock(fd, LOCK_EX | LOCK_NB) == 0;
     }
@@ -142,7 +142,7 @@ bool load(const QString& path, History& history) {
         ::close(fd);
         return false;
     }
-    struct stat info{};
+    struct stat info {};
     if (::fstat(fd, &info) || !S_ISREG(info.st_mode) || info.st_uid != ::geteuid() || (info.st_mode & 0077) || info.st_size > maxFileSize)
         return false;
     QDataStream stream(file.read(maxFileSize + 1));

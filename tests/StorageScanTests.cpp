@@ -25,7 +25,7 @@ struct Tree {
         return file.open(QIODevice::WriteOnly) && file.seek(offset) && file.write(QByteArray(bytes, 'x')) == bytes && file.flush();
     }
     quint64 allocated(const char* name) const {
-        struct stat st{};
+        struct stat st {};
         return fstatat(fd, name, &st, AT_SYMLINK_NOFOLLOW) == 0 ? quint64(st.st_blocks) * 512 : 0;
     }
 };
@@ -112,7 +112,8 @@ class StorageScanTests : public QObject {
         // A real mount boundary with no mount privileges and no procfs enumeration.
         const int root = open("/", O_DIRECTORY | O_PATH | O_CLOEXEC);
         const auto release = qScopeGuard([&] { close(root); });
-        struct statx a{}, b{};
+        struct statx a {
+        }, b{};
         if (!statx(root, "", AT_EMPTY_PATH, STATX_MNT_ID, &a) && !statx(root, "proc", AT_NO_AUTOMOUNT, STATX_MNT_ID, &b) &&
             a.stx_mnt_id != b.stx_mnt_id)
             QCOMPARE(scan(root, "proc").state, ScanState::Unavailable);

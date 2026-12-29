@@ -113,7 +113,7 @@ class CapacityHistoryTests : public QObject {
         QCOMPARE(first.points.size(), 1);
         const auto files = QDir(dir.path()).entryInfoList(QDir::Files);
         QCOMPARE(files.size(), 1);
-        struct stat info{};
+        struct stat info {};
         QCOMPARE(::stat(QFile::encodeName(files.first().absoluteFilePath()).constData(), &info), 0);
         QCOMPARE(info.st_mode & 0777, 0600U);
 

@@ -112,7 +112,7 @@ int openMount(const Mount& mount) {
     int fd = int(syscall(SYS_openat2, AT_FDCWD, mount.target.constData(), &how, sizeof(how)));
     if (fd < 0)
         return -1;
-    struct statx info{};
+    struct statx info {};
     if (statx(fd, "", AT_EMPTY_PATH | AT_NO_AUTOMOUNT | AT_STATX_DONT_SYNC, STATX_MNT_ID, &info) == 0 && (info.stx_mask & STATX_MNT_ID) &&
         info.stx_mnt_id == mount.number &&
         QByteArray::number(info.stx_dev_major) + ':' + QByteArray::number(info.stx_dev_minor) == mount.device)
@@ -133,7 +133,7 @@ std::optional<Capacity> capacity(quint64 unit, quint64 blocks, quint64 free, qui
 }
 
 std::optional<Capacity> measure(int fd, const QByteArray& type) {
-    struct statvfs stats{};
+    struct statvfs stats {};
     if (fstatvfs(fd, &stats) != 0)
         return {};
     // Report inode pressure only for filesystems with a fixed inode pool.

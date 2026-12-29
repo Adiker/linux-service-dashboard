@@ -57,7 +57,7 @@ Identity identify(const QString& path, const QString& sysRoot) {
     const auto target = QFileInfo(path).symLinkTarget();
     if (!target.startsWith(sysRoot + "/devices/"))
         return {};
-    struct stat status{};
+    struct stat status {};
     if (::stat(QFile::encodeName(path).constData(), &status) != 0 || !S_ISDIR(status.st_mode))
         return {};
     Identity id;
