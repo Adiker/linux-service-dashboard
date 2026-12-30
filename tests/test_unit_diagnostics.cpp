@@ -1,3 +1,5 @@
+#include "SyncHttpStub.h"
+#include "core/SystemCenter.h"
 #include "services/UnitDiagnostics.h"
 #include "ui/ThemeManager.h"
 #include "widgets/SystemdPage.h"
@@ -11,6 +13,7 @@
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QScopeGuard>
 #include <QSettings>
 #include <QTableView>
 #include <QTemporaryDir>
@@ -191,6 +194,80 @@ class UnitDiagnosticsTests : public QObject {
         QVERIFY(!fake.unexpected);
         fake.fields.remove("Before");
     }
+    void scopedSelection() {
+        QSettings().setValue("systemd/showAll", true);
+        SystemdServiceProvider provider;
+        SystemdPage page(provider);
+        page.show();
+        auto* inspect = page.findChild<QPushButton*>("inspectUnit");
+        auto* table = page.findChild<QTableView*>();
+        QVERIFY(inspect && table);
+        fake.names.clear();
+        emit provider.servicesReady({{""}}, {});
+        table->selectRow(0);
+        QVERIFY(!inspect->isEnabled());
+        emit provider.servicesReady({{"missing.service"}, {"missing.service", "", "", "", "", "", ServiceScope::User}}, {});
+        table->sortByColumn(6, Qt::AscendingOrder);
+        for (int i = 0; i < 2; ++i) {
+            table->selectRow(i);
+            const bool user = table->currentIndex().data(Qt::UserRole).toString() == "user:missing.service";
+            inspect->click();
+            auto* report = page.findChild<QPlainTextEdit*>("unitReport");
+            QVERIFY(report);
+            QVERIFY(report->accessibleName().contains(user ? "User" : "System"));
+            QTRY_VERIFY(report->toPlainText().contains(user ? "NoSuchUnit" : "Disconnected"));
+            QVERIFY(!report->toPlainText().contains("private text"));
+            page.findChild<QDialog*>()->reject();
+            QTRY_VERIFY(!page.findChild<QDialog*>());
+        }
+        QCOMPARE(fake.names, QStringList{"missing.service"});
+    }
+
+    void concurrentShutdown() {
+        QTemporaryDir temp;
+        QVERIFY(temp.isValid());
+        const auto previous = qgetenv("PATH");
+        const auto restore = qScopeGuard([&] {
+            qputenv("PATH", previous);
+            fake.hold = false;
+        });
+        for (const QString name : {"journalctl", "worker"}) {
+            QFile file(temp.filePath(name));
+            QVERIFY(file.open(QIODevice::WriteOnly));
+            file.write("#!/bin/sh\necho started > \"$0.started\"\nexec /bin/sleep 10\n");
+            QVERIFY(file.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner));
+        }
+        qputenv("PATH", temp.path().toUtf8());
+        QSettings().clear();
+        const auto mounts = Storage::parseMounts("30 22 259:1 / / rw - ext4 /dev/fixture rw\n", "boot");
+        QVERIFY(!mounts.rows.isEmpty());
+        SyncHttpStub http;
+        auto center = std::make_unique<SystemCenter>(nullptr, [mounts] { return Storage::Discovery{mounts, {}}; }, temp.filePath("worker"));
+        center->storage.setActive(true);
+        QTRY_VERIFY(center->storage.valid());
+        center->storage.investigate(mounts.rows.first().id, "slow", false);
+        const auto now = QDateTime::currentDateTime();
+        center->incidents.read({}, now.addSecs(-60), now);
+        QTRY_VERIFY(QFile::exists(temp.filePath("worker.started")) && QFile::exists(temp.filePath("journalctl.started")));
+        QVERIFY(center->sync.configureSyncthing({http.serverPort(), {"fixture"}}, "fixture-key"));
+        QTRY_COMPARE(http.requests.size(), 1);
+        fake.hold = true;
+        fake.names.clear();
+        auto* request = center->systemd.inspectUnit({ServiceScope::User, "alias.service"}, center.get());
+        QSignalSpy late(request, &UnitDiagnostics::ready);
+        QTRY_COMPARE(fake.names.size(), 1);
+        auto* missing = center->systemd.inspectUnit({ServiceScope::System, "alias.service"}, center.get());
+        QSignalSpy ready(missing, &UnitDiagnostics::ready);
+        QVERIFY(ready.wait(1000));
+        QVERIFY(ready.first().first().toString().contains("Disconnected"));
+        QVERIFY(center->storage.scanning() && center->sync.busy() && center->incidents.busy());
+        QElapsedTimer elapsed;
+        elapsed.start();
+        center.reset();
+        QVERIFY(elapsed.elapsed() < 1000);
+        QTRY_VERIFY(http.findChildren<QTcpSocket*>().isEmpty());
+        QCOMPARE(late.size(), 0);
+    }
     void failures() {
         SystemdServiceProvider provider;
         fake.names.clear();
@@ -199,6 +276,7 @@ class UnitDiagnosticsTests : public QObject {
             QSignalSpy spy(request, &UnitDiagnostics::ready);
             return spy.wait(6000) ? spy.first().first().toString() : QString();
         };
+        QVERIFY(inspect({ServiceScope::User, {}}).contains("Invalid unit name"));
         QVERIFY(inspect({ServiceScope::User, "demo@.service"}).contains("Template"));
         QVERIFY(inspect({ServiceScope::System, "alias.service"}).contains("Incomplete"));
         QVERIFY(fake.names.isEmpty());

@@ -78,7 +78,7 @@ SystemdPage::SystemdPage(SystemdServiceProvider& provider, QWidget* parent) : QW
     inspect->setObjectName("inspectUnit");
     inspect->setEnabled(false);
     connect(m_table->selectionModel(), &QItemSelectionModel::currentChanged, inspect,
-            [inspect](const QModelIndex& index) { inspect->setEnabled(index.isValid()); });
+            [this, inspect] { inspect->setEnabled(!selectedRow().unit.trimmed().isEmpty()); });
     connect(m_proxy, &QAbstractItemModel::modelReset, inspect, [inspect] { inspect->setEnabled(false); });
     connect(inspect, &QPushButton::clicked, this, &SystemdPage::showDiagnostics);
     actions->addWidget(inspect);
