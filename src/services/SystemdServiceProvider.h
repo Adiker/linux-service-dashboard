@@ -6,12 +6,15 @@
 #include <QObject>
 #include <QSet>
 
+class UnitDiagnostics;
+
 class SystemdServiceProvider : public QObject {
     Q_OBJECT
   public:
     explicit SystemdServiceProvider(QObject* parent = nullptr);
     void refreshServices(const QStringList& watchedServices);
     void refreshFailedCount();
+    UnitDiagnostics* inspectUnit(const ServiceRef& ref, QObject* owner);
     void serviceLogs(const QString& unit, ServiceScope scope = ServiceScope::System);
     void controlService(const QString& unit, const QString& action, ServiceScope scope = ServiceScope::System);
     static bool isProtectedUnit(const QString& unit);

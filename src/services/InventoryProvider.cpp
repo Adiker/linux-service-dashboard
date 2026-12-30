@@ -254,7 +254,7 @@ QVector<CenterRecord> InventoryProvider::parse(const QString& module, const QStr
 void InventoryProvider::refresh(const QString& module) {
     if (m_pending.contains(module))
         return;
-    if (QStringList{"sync", "servers", "backups"}.contains(module) && !m_serviceRead && centerModuleEnabled("systemd"))
+    if (QStringList{"servers", "backups"}.contains(module) && !m_serviceRead && centerModuleEnabled("systemd"))
         return;
     if (QStringList{"apps", "tools", "metrics", "vms"}.contains(module)) {
         m_pending[module] = 1;
@@ -404,8 +404,9 @@ void InventoryProvider::refresh(const QString& module) {
                         "kopia"}});
     } else if (module == "sync") {
         QVector<CenterRecord> rows;
+        static const QRegularExpression syncService("syncthing|rclone", QRegularExpression::CaseInsensitiveOption);
         for (const auto& service : m_services) {
-            if (!service.cells.join(' ').contains(QRegularExpression("syncthing|rclone", QRegularExpression::CaseInsensitiveOption)))
+            if (!service.cells.join(' ').contains(syncService))
                 continue;
             auto r = service;
             r.cells = {service.cells.value(0), service.cells.value(1), service.meta.value("scope").toString(),

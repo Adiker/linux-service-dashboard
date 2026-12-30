@@ -1,6 +1,7 @@
 #include "SystemdPage.h"
 
 #include "../core/ServiceGroupSettings.h"
+#include "../services/UnitDiagnostics.h"
 #include "../ui/StatusBadgeDelegate.h"
 #include "../utils/TableLayoutPersistence.h"
 #include "../utils/TableTools.h"
@@ -8,10 +9,12 @@
 #include "LogViewerDialog.h"
 
 #include <QComboBox>
+#include <QDialogButtonBox>
 #include <QHeaderView>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMessageBox>
+#include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSettings>
 #include <QSortFilterProxyModel>
@@ -71,6 +74,14 @@ SystemdPage::SystemdPage(SystemdServiceProvider& provider, QWidget* parent) : QW
     }
     auto* logsButton = new QPushButton(QIcon::fromTheme(QStringLiteral("text-x-generic")), tr("View logs"), this);
     actions->addWidget(logsButton);
+    auto* inspect = new QPushButton(tr("Diagnose…"), this);
+    inspect->setObjectName("inspectUnit");
+    inspect->setEnabled(false);
+    connect(m_table->selectionModel(), &QItemSelectionModel::currentChanged, inspect,
+            [this, inspect] { inspect->setEnabled(!selectedRow().unit.trimmed().isEmpty()); });
+    connect(m_proxy, &QAbstractItemModel::modelReset, inspect, [inspect] { inspect->setEnabled(false); });
+    connect(inspect, &QPushButton::clicked, this, &SystemdPage::showDiagnostics);
+    actions->addWidget(inspect);
     actions->addStretch();
     m_status = new QLabel(this);
     m_status->setTextFormat(Qt::PlainText);
@@ -195,4 +206,43 @@ void SystemdPage::selectRecord(const QString&) {
     m_scopeSelector->setCurrentIndex(0);
     m_filter->clear();
     applyFilters();
+}
+
+void SystemdPage::showDiagnostics() {
+    const auto row = selectedRow();
+    if (row.unit.isEmpty())
+        return;
+    auto* dialog = new QDialog(this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    const auto title = tr("Diagnostics · %1 · %2").arg(row.scope == ServiceScope::User ? tr("User") : tr("System"), row.unit);
+    dialog->setWindowTitle(title);
+    auto* layout = new QVBoxLayout(dialog);
+    auto* heading = new QLabel(title, dialog);
+    heading->setTextFormat(Qt::PlainText);
+    heading->setWordWrap(true);
+    layout->addWidget(heading);
+    auto* report = new QPlainTextEdit(dialog);
+    report->setObjectName("unitReport");
+    report->setAccessibleName(title);
+    report->setReadOnly(true);
+    report->setTabChangesFocus(true);
+    layout->addWidget(report);
+    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, dialog);
+    buttons->button(QDialogButtonBox::Close)->setText(tr("Close"));
+    auto* refresh = buttons->addButton(tr("Refresh"), QDialogButtonBox::ActionRole);
+    layout->addWidget(buttons);
+    connect(buttons, &QDialogButtonBox::rejected, dialog, &QDialog::reject);
+    connect(refresh, &QPushButton::clicked, dialog, [this, dialog, report, refresh, ref = ServiceRef{row.scope, row.unit}] {
+        refresh->setEnabled(false);
+        report->setPlainText(tr("Reading systemd… Close to cancel."));
+        auto* request = m_provider.inspectUnit(ref, dialog);
+        connect(request, &UnitDiagnostics::ready, dialog, [request, report, refresh](const QString& text) {
+            report->setPlainText(text);
+            refresh->setEnabled(true);
+            request->deleteLater();
+        });
+    });
+    dialog->resize(760, 520);
+    dialog->open();
+    refresh->click();
 }

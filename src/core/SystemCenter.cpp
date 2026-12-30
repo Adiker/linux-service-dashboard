@@ -2,6 +2,7 @@
 
 #include "../services/ToolLauncher.h"
 #include "CommandRunner.h"
+#include "SyncView.h"
 
 #include <QCoreApplication>
 #include <QCryptographicHash>
@@ -159,6 +160,8 @@ SystemCenter::SystemCenter(QObject* parent, Storage::Provider::Discover discover
             records.append({r.id.isEmpty() ? r.device : r.id, {r.name, r.state, r.type, r.device, r.source}, {}, {}});
         publish("vpn", {tr("Name"), tr("State"), tr("Type"), tr("Interface"), tr("Evidence source")}, records, error);
     });
+    sync.setEnabled(centerModuleEnabled("sync"));
+    connect(&sync, &SyncProvider::changed, this, &SystemCenter::rebuildSync);
     connect(&systemd, &SystemdServiceProvider::logsReady, this, &SystemCenter::textReady);
     connect(&docker, &DockerProvider::textReady, this, &SystemCenter::textReady);
 }
@@ -166,25 +169,32 @@ CenterSnapshot SystemCenter::snapshot(const QString& id) const {
     return m_snapshots.value(id);
 }
 void SystemCenter::publish(const QString& id, const QStringList& headers, const QVector<CenterRecord>& rows, const QString& error) {
-    m_refreshing.remove(id);
-    auto& s = m_snapshots[id];
+    if (id == "sync" && sync.busy())
+        m_refreshing.insert(id);
+    else
+        m_refreshing.remove(id);
+    auto s = snapshot(id);
     const bool wasError = !s.error.isEmpty();
     int oldAttention = 0;
     for (const auto& row : s.rows)
         if (row.attention)
             ++oldAttention;
-    if (error.isEmpty()) {
-        s.headers = headers;
-        s.rows = rows;
-        s.lastSuccess = QDateTime::currentDateTime();
-    } else if (!s.lastSuccess.isValid()) {
-        s.headers = headers;
-        s.rows = rows;
+    if (id == "sync") {
+        // Merge per-source failures without replacing fresh evidence with a stale whole-page cache.
+        s = SyncView::compose(sync.samples(), rows, snapshot("systemd"), snapshot("mounts"), s.lastSuccess);
+    } else {
+        if (error.isEmpty() || !s.lastSuccess.isValid()) {
+            s.headers = headers;
+            s.rows = rows;
+            if (error.isEmpty())
+                s.lastSuccess = QDateTime::currentDateTime();
+        }
+        s.error = error;
     }
-    s.error = error;
+    m_snapshots.insert(id, s);
     if (id != "events" && centerModuleEnabled(id)) {
-        if (wasError != !error.isEmpty()) {
-            m_events.append(id, error.isEmpty() ? "recovered" : "refresh-failed");
+        if (wasError != !s.error.isEmpty()) {
+            m_events.append(id, s.error.isEmpty() ? "recovered" : "refresh-failed");
             updateEvents();
         }
         int attention = 0;
@@ -200,7 +210,7 @@ void SystemCenter::publish(const QString& id, const QStringList& headers, const 
     if (id == "systemd") {
         inventory.setServices(s.rows, error);
         refresh("backups");
-        refresh("sync");
+        rebuildSync();
         refresh("servers");
     }
     if (id == "docker") {
@@ -212,9 +222,20 @@ void SystemCenter::publish(const QString& id, const QStringList& headers, const 
         refresh("backups");
     }
     if (id == "mounts") {
-        inventory.setMounts(error.isEmpty() ? rows : QVector<CenterRecord>{});
-        refresh("sync");
+        inventory.setMounts(s.rows);
+        rebuildSync();
     }
+}
+void SystemCenter::rebuildSync() {
+    if (!centerModuleEnabled("sync")) {
+        m_refreshing.remove("sync");
+        m_snapshots.remove("sync");
+        emit changed("sync");
+        return;
+    }
+    // This projection only uses cached services and mounts. Only an explicit
+    // refresh of the sync module may schedule another API cycle.
+    inventory.refresh("sync");
 }
 void SystemCenter::updateEvents() {
     auto& s = m_snapshots["events"];
@@ -224,6 +245,14 @@ void SystemCenter::updateEvents() {
     emit changed("events");
 }
 void SystemCenter::refresh(const QString& id) {
+    if (id == "sync") {
+        sync.setEnabled(centerModuleEnabled(id));
+        if (centerModuleEnabled(id)) {
+            sync.refresh();
+            rebuildSync();
+        }
+        return;
+    }
     if (!centerModuleEnabled(id))
         return;
     if (id == "overview") {
@@ -238,7 +267,8 @@ void SystemCenter::refresh(const QString& id) {
         storage.refresh();
         return;
     }
-    if (id == "settings")
+    // A journal read needs an explicit boot and range. Never start one on navigation or global refresh.
+    if (id == "settings" || id == "incidents")
         return;
     m_refreshing.insert(id);
     emit changed("activity");
