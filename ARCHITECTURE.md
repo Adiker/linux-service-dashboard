@@ -57,6 +57,14 @@ The existing opt-in SMART schedule keeps its minimum five-minute interval and bu
 
 Backup jobs read only whitelisted systemd outcome/exit/finish properties. Schedules match scope and timer activation target. A successful job or listed snapshot is never marked verified. Kopia only lists snapshots from an explicit existing config with closed stdin, keyring authentication disabled and credential persistence disabled. No repository is connected, initialized, restored or verified. Sync views report daemon/mount state, not completed transfers.
 
+### On-demand service diagnostics
+
+`SystemdPage` captures the selected source row as a scoped `ServiceRef`. Each dialog owns its own `UnitDiagnostics` request from `SystemdServiceProvider`. Closing destroys the watchers. Refresh clears old text and starts a fresh request after completion. No scheduler, export or shared snapshot participates.
+
+The request uses asynchronous Manager.GetUnit and individual Properties.Get calls with bus auto-start disabled. GetAll could return environment or command data. The root has 30 allowed properties. Each of at most 16 distinct neighbor names costs a lookup and at most four properties, for up to 111 calls. Systemd returns whole relation arrays. Only the first 16 names per relation are retained for round-robin selection. No recursive traversal occurs. Each call times out after 1.5 s and the whole request after 5 s. Error names and incomplete data remain visible. States can change between calls.
+
+With `dbus-run-session` available, CTest runs `unit-diagnostics-tests` on a private session bus with a synthetic manager and a disconnected system bus. To exercise a desktop plugin directly, use e.g. `QT_QPA_PLATFORM=xcb LSD_PRIVATE_TEST_BUS=1 dbus-run-session -- build/unit-diagnostics-tests`. Keep the private bus wrapper in place.
+
 ### Storage explorer
 
 `storage` is an on-demand module. `SystemCenter::storage` supplies one provider for the native page and publishes a narrow mount projection for search, favorites, overview and edge-triggered attention. The standard module checkbox gates new requests. Leaving the page stops its five-second timer, invalidates pending results, cancels the active worker and resets the I/O baseline. No SMART or mount action is involved.

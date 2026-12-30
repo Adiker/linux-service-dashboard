@@ -158,6 +158,7 @@ add_library(dashboard-core OBJECT
     src/utils/TableLayoutPersistence.h
     src/parsers/ProviderParsers.cpp
     src/parsers/ProviderParsers.h
+    src/services/UnitDiagnostics.cpp
 )
 
 target_include_directories(dashboard-core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR}/generated)
@@ -209,10 +210,24 @@ target_link_libraries(command-runner-tests PRIVATE Qt6::Test Qt6::Core)
 add_test(NAME command-runner-tests COMMAND command-runner-tests)
 qt_add_executable(center-provider-tests src/services/ToolLauncher.cpp src/core/CenterTypes.cpp src/services/SystemInventory.cpp src/services/NetworkProvider.cpp src/services/FirewallProvider.cpp tests/test_center_providers.cpp src/services/InventoryProvider.cpp
     src/services/SystemdServiceProvider.cpp src/core/CommandRunner.cpp src/parsers/ProviderParsers.cpp
+    src/services/UnitDiagnostics.cpp
     src/utils/JsonUtils.cpp src/utils/StatusUtils.cpp src/utils/TimeUtils.cpp)
 target_include_directories(center-provider-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(center-provider-tests PRIVATE Qt6::Test Qt6::Core Qt6::DBus Qt6::Concurrent)
 add_test(NAME center-provider-tests COMMAND center-provider-tests)
+
+find_program(DBUS_RUN_SESSION dbus-run-session)
+if(DBUS_RUN_SESSION)
+    qt_add_executable(unit-diagnostics-tests tests/test_unit_diagnostics.cpp)
+    if(TARGET linux-service-dashboard_lrelease)
+        add_dependencies(unit-diagnostics-tests linux-service-dashboard_lrelease)
+    endif()
+    target_link_libraries(unit-diagnostics-tests PRIVATE dashboard-core Qt6::Test)
+    target_compile_definitions(unit-diagnostics-tests PRIVATE LSD_TEST_QM_PATH="${CMAKE_CURRENT_BINARY_DIR}/dashboard_pl.qm")
+    add_test(NAME unit-diagnostics-tests COMMAND ${DBUS_RUN_SESSION} -- $<TARGET_FILE:unit-diagnostics-tests>)
+    set_tests_properties(unit-diagnostics-tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen;LSD_PRIVATE_TEST_BUS=1" TIMEOUT 30)
+endif()
+
 qt_add_executable(center-ui-tests tests/test_center_ui.cpp)
 target_include_directories(center-ui-tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(center-ui-tests PRIVATE dashboard-core Qt6::Test)

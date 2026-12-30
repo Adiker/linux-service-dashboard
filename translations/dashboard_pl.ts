@@ -2155,6 +2155,22 @@ Lokalne centrum systemu, zbudowane z Qt %2.</translation>
       <source>Unit not found</source>
       <translation>Nie znaleziono jednostki</translation>
     </message>
+    <message>
+      <source>Close</source>
+      <translation>Zamknij</translation>
+    </message>
+    <message>
+      <source>Diagnose…</source>
+      <translation>Diagnozuj…</translation>
+    </message>
+    <message>
+      <source>Diagnostics · %1 · %2</source>
+      <translation>Diagnostyka · %1 · %2</translation>
+    </message>
+    <message>
+      <source>Reading systemd… Close to cancel.</source>
+      <translation>Odczytywanie danych systemd… Zamknij, aby anulować.</translation>
+    </message>
   </context>
   <context>
     <name>SystemdServiceProvider</name>
@@ -2818,6 +2834,101 @@ Skanowanie szereguje do 20 katalogów według liczby przydzielonych bloków. Pli
       <location filename="../src/widgets/StoragePage.cpp" line="375" />
       <source> · incomplete access</source>
       <translation> · ograniczony dostęp</translation>
+    </message>
+  </context>
+  <context>
+    <name>UnitDiagnostics</name>
+    <message>
+      <source>Template — select an instance.</source>
+      <translation>Szablon — wybierz instancję.</translation>
+    </message>
+    <message>
+      <source>Invalid unit name.</source>
+      <translation>Nieprawidłowa nazwa jednostki.</translation>
+    </message>
+    <message>
+      <source>Timed out — incomplete snapshot.</source>
+      <translation>Upłynął limit czasu — dane są niepełne.</translation>
+    </message>
+    <message>
+      <source>Snapshot %1 · direct relations only</source>
+      <translation>Stan na %1 · tylko relacje bezpośrednie</translation>
+    </message>
+    <message>
+      <source>Incomplete data · %1</source>
+      <translation>Niepełne dane · %1</translation>
+    </message>
+    <message>
+      <source>No runtime data. The unit may be unloaded or inaccessible.</source>
+      <translation>Brak danych bieżących. Jednostka może być niewczytana lub niedostępna.</translation>
+    </message>
+    <message>
+      <source>Last state change · %1</source>
+      <translation>Ostatnia zmiana stanu · %1</translation>
+    </message>
+    <message>
+      <source>Exit status · %1</source>
+      <translation>Kod wyjścia · %1</translation>
+    </message>
+    <message>
+      <source>Termination signal · %1</source>
+      <translation>Sygnał zakończenia · %1</translation>
+    </message>
+    <message>
+      <source>Exit status unavailable</source>
+      <translation>Kod wyjścia niedostępny</translation>
+    </message>
+    <message>
+      <source>Check unit loading · LoadState=%1</source>
+      <translation>Sprawdź wczytywanie jednostki · LoadState=%1</translation>
+    </message>
+    <message>
+      <source>Service result · Result=%1</source>
+      <translation>Wynik usługi · Result=%1</translation>
+    </message>
+    <message>
+      <source>Start check failed · %1Result=false · %2</source>
+      <translation>Niespełniony warunek uruchomienia · %1Result=false · %2</translation>
+    </message>
+    <message>
+      <source>Check prerequisite · %1</source>
+      <translation>Sprawdź wymaganie · %1</translation>
+    </message>
+    <message>
+      <source>Starting may stop a conflicting unit · %1</source>
+      <translation>Uruchomienie może zatrzymać kolidującą jednostkę · %1</translation>
+    </message>
+    <message>
+      <source>Stop or restart may affect · %1</source>
+      <translation>Zatrzymanie lub restart może wpłynąć na · %1</translation>
+    </message>
+    <message>
+      <source>Dependencies · Wants is optional. PartOf follows stops and restarts.</source>
+      <translation>Zależności · Wants jest opcjonalne. PartOf przenosi zatrzymanie i restart na tę jednostkę.</translation>
+    </message>
+    <message>
+      <source>Reverse relations · units referring to this unit</source>
+      <translation>Relacje odwrotne · jednostki odwołujące się do tej jednostki</translation>
+    </message>
+    <message>
+      <source>Activation · possible triggers, not proof of activation</source>
+      <translation>Aktywacja · możliwe wyzwalacze, brak potwierdzenia aktywacji</translation>
+    </message>
+    <message>
+      <source>Ordering only · no start requirement</source>
+      <translation>Tylko kolejność · nie wymaga uruchomienia</translation>
+    </message>
+    <message>
+      <source>What to check · this snapshot cannot establish cause</source>
+      <translation>Co sprawdzić · bieżący stan nie przesądza o przyczynie</translation>
+    </message>
+    <message>
+      <source>Some relations omitted · limit %1 neighbors.</source>
+      <translation>Pominięto część relacji · limit sąsiadów wynosi %1.</translation>
+    </message>
+    <message>
+      <source>No specific indication in the available data.</source>
+      <translation>Dostępne dane nie wskazują konkretnej przyczyny.</translation>
     </message>
   </context>
 </TS>
