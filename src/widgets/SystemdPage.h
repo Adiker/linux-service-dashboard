@@ -34,6 +34,7 @@ class SystemdPage : public QWidget {
     QComboBox* m_scopeSelector = nullptr;
     QVector<ServiceRow> m_rows;
     void applyFilters();
+    void showDiagnostics();
     QComboBox* m_groupSelector = nullptr;
     QLabel* m_status = nullptr;
     SystemdServiceProvider& m_provider;

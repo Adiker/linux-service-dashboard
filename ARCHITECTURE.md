@@ -82,6 +82,14 @@ Backup jobs read only whitelisted systemd outcome/exit/finish properties. Schedu
 
 Only explicit ports on `http://127.0.0.1` are supported. Routes are fixed, proxies and redirects are disabled, and no existing provider config is read. The [Syncthing API key](https://docs.syncthing.net/dev/rest.html#api-key) and [RC credentials](https://rclone.org/rc/#security) travel in headers (`X-API-Key` and HTTP Basic). Trust the process listening on that port. HTTP is unencrypted and these credentials can grant control. HTTP 401/403 drops the session credential and marks the entire endpoint denied. Profile replacement, removal and shutdown destroy the corresponding feeds, requests and queued callbacks. Disabling `sync` drops both feeds' credentials and samples and removes the shared snapshot. Re-enabling or restarting requires fresh credentials.
 
+### On-demand service diagnostics
+
+`SystemdPage` captures the selected source row as a scoped `ServiceRef`. Each dialog owns its own `UnitDiagnostics` request from `SystemdServiceProvider`. Closing destroys the watchers. Refresh clears old text and starts a fresh request after completion. No scheduler, export or shared snapshot participates.
+
+The request uses asynchronous Manager.GetUnit and individual Properties.Get calls with bus auto-start disabled. GetAll could return environment or command data. The root has 30 allowed properties. Each of at most 16 distinct neighbor names costs a lookup and at most four properties, for up to 111 calls. Systemd returns whole relation arrays. Only the first 16 names per relation are retained for round-robin selection. No recursive traversal occurs. Each call times out after 1.5 s and the whole request after 5 s. Error names and incomplete data remain visible. States can change between calls.
+
+With `dbus-run-session` available, CTest runs `unit-diagnostics-tests` on a private session bus with a synthetic manager and a disconnected system bus. To exercise a desktop plugin directly, use e.g. `QT_QPA_PLATFORM=xcb LSD_PRIVATE_TEST_BUS=1 dbus-run-session -- build/unit-diagnostics-tests`. Keep the private bus wrapper in place.
+
 ### Storage explorer
 
 `storage` is an on-demand module. `SystemCenter::storage` supplies one provider for the native page and publishes a narrow mount projection for search, favorites, overview and edge-triggered attention. The standard module checkbox gates new requests. Leaving the page stops its five-second timer, invalidates pending results, cancels the active worker and resets the I/O baseline. No SMART or mount action is involved.

@@ -23,6 +23,10 @@ Ctrl+K searches pages and indexed entities. Searching at least two characters al
 
 Pin an item from its page or search results to keep it on the dashboard. Service groups and a scope selector allow personal views without restricting the shared service inventory.
 
+In **Services and tasks → Services**, select a service and choose **Diagnose…**. The report shows its scope, canonical name, state, last transition, result, exit status or signal, restart count and direct relationships. For example, if a failed database appears under both `Requires` and `After`, check its failure first. An `After` entry alone only specifies order. A worker under `ConsistsOf` may follow the selected service through a restart.
+
+This read-only snapshot cannot establish the sequence of events. It samples up to 16 directly related units in the same scope. **Refresh** takes a new sample. Closing cancels collection. Unloaded units have no live details and templates need an instance. The report does not load units, fetch logs or change services.
+
 ## Status and actions
 
 Installed tools, configured entries, running processes and successful operations are separate observations:

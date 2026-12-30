@@ -2,6 +2,7 @@
 
 #include "../parsers/ProviderParsers.h"
 #include "../utils/TimeUtils.h"
+#include "UnitDiagnostics.h"
 
 #include <QDBusArgument>
 #include <QDBusConnection>
@@ -165,4 +166,8 @@ void SystemdServiceProvider::controlService(const QString& unit, const QString& 
     auto args = scopeArgs(scope);
     args << "--no-ask-password" << action << "--" << unit;
     m_runner.run("systemctl", args, 30000, "action:" + QString(scope == ServiceScope::User ? "user:" : "system:") + action + ":" + unit);
+}
+
+UnitDiagnostics* SystemdServiceProvider::inspectUnit(const ServiceRef& ref, QObject* owner) {
+    return new UnitDiagnostics(busFor(ref.scope), ref.unit, owner);
 }
