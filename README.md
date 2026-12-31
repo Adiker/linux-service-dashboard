@@ -179,7 +179,7 @@ For `/usr/local`, polkit loads policies from `/usr/share/polkit-1/actions`; enab
 
 ### Distro packages
 
-- Arch Linux: build with `packaging/PKGBUILD`. It downloads a pinned GitHub archive and checks that file's SHA-256. There is no `v0.1.0` release tag yet. When one is published, point `source` at `refs/tags/v$pkgver.tar.gz` and replace `sha256sums` (`updpkgsums` or `makepkg -g`).
+- Arch Linux 0.2.0: copy `packaging/PKGBUILD` into an empty directory. With `base-devel` installed, run `makepkg -s` there as an ordinary user. The recipe verifies a pinned source archive, builds the application and runs CTest. Inspect the package with `pacman -Qip` and `pacman -Qlp` before installing it with `pacman -U`.
 - Debian/RPM: configure a Release build, then run `cpack -G DEB` or `cpack -G RPM` from the build directory. `cpack -G DEB` fills Qt library dependencies with `dpkg-shlibdeps`, which needs the `dpkg-dev` and `file` packages. `cpack -G RPM` needs `rpmbuild` from the `rpm` package.
 
 ```bash

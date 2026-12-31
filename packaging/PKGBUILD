@@ -1,6 +1,6 @@
 # Maintainer: Adiker
 pkgname=linux-service-dashboard
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
 pkgdesc="Local Qt6 dashboard for systemd, Docker, VPN, mounts, sensors, and SMART"
 arch=('x86_64')
@@ -19,22 +19,26 @@ depends=(
 optdepends=(
   'docker: Docker page support'
 )
-makedepends=('cmake')
-# No v0.1.0 tag exists yet. Pin the commit this package builds and the SHA-256
-# of GitHub's archive of that commit. The archive root is ${pkgname}-${_commit}.
-# When a release tag is published, switch source to refs/tags/v$pkgver.tar.gz
-# and refresh sha256sums with updpkgsums or `makepkg -g`.
-_commit=518a2ee02c839de5d2c93e546473597cbf46af9d
-source=("$pkgname-$pkgver.tar.gz::$url/archive/${_commit}.tar.gz")
-sha256sums=('7e795f87af720a167f46429592526bbc0cf7b140678892fc9c10f7f01d9efd1f')
+makedepends=('cmake' 'qt6-tools')
+checkdepends=('dbus')
+# Pin the last source commit before this recipe-only update.
+_commit=26de996e5055857362fd8fb4b299f83d703d13e6
+source=("$pkgname-$_commit.tar.gz::$url/archive/${_commit}.tar.gz")
+sha256sums=('af9a1175c25f92973cd5b665aec84e92f99dff66975e22f04cd6ac64c448a8eb')
 
 build() {
   cmake -S "$pkgname-$_commit" -B build \
     -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DLSD_SOURCE_REVISION="$_commit" \
     -DLSD_INSTALL_POLKIT_POLICY_SYSTEM=ON
-  cmake --build build -j"$(nproc)"
+  cmake --build build
+}
+
+check() {
+  ctest --test-dir build --output-on-failure
 }
 
 package() {
-  DESTDIR="$pkgdir" cmake --install build --prefix /usr
+  DESTDIR="$pkgdir" cmake --install build
 }
