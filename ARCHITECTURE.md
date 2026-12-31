@@ -147,7 +147,7 @@ Keep desktop id `io.github.Adiker.LinuxServiceDashboard` before showing windows.
 
 ## Build, install and validation
 
-CMake requires libcurl development files and Qt Core/Widgets/DBus/Concurrent/Test/Network/LinguistTools. `sync-provider` links libcurl. Qt Network supplies the test HTTP servers. `dashboard-core` is an object library shared by the application and UI tests. Translations are embedded in the executable. Build identity records version/revision and dirty state; source archives without Git metadata report unknown revision. `--version` exits before QApplication.
+CMake requires libcurl development files and Qt Core/Widgets/DBus/Concurrent/Test/Network/LinguistTools. `sync-provider` links libcurl. Qt Network supplies the test HTTP servers. `dashboard-core` is an object library shared by the application and UI tests. Translations are embedded in the executable. Build identity records version/revision and dirty state; source archives report an unknown revision unless the packager supplies the verified full commit ID through `-DLSD_SOURCE_REVISION=<sha>`. `--version` exits before QApplication.
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
@@ -202,4 +202,5 @@ Structured task views require a systemctl version with JSON output; older versio
 ## Distro packaging
 
 - Arch Linux: `packaging/PKGBUILD` builds a system package with polkit policy in `/usr/share/polkit-1/actions`.
+  Pin an immutable source commit before updating the recipe. Only the recipe should change after that commit. This keeps the archive checksum independent of the file that contains it. Verify the archive root and SHA-256 again on each update.
 - Debian/RPM: CPack generators (`cpack -G DEB` / `cpack -G RPM`) are enabled in `CMakeLists.txt`.
